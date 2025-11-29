@@ -1,0 +1,156 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// User 模型
+// ============================================
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+
+  // 關聯
+  games Game[]
+}
+
+// ============================================
+// Game 模型
+// ============================================
+model Game {
+  id            String   @id @default(uuid())
+  slug          String   @unique
+  ownerId       String
+  recipientName String
+  openingStory  String?
+  endingMessage String
+  finalPassword String
+  sceneImageUrl String?
+  createdAt     DateTime @default(now())
+
+  // 關聯
+  owner          User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  tasks          Task[]
+  items          Item[]
+  npcs           NPC[]
+  gameProgresses GameProgress[]
+  submissions    Submission[]
+
+  @@index([slug])
+}
+
+// ============================================
+// Task 模型
+// ============================================
+model Task {
+  id          String @id @default(uuid())
+  gameId      String
+  taskNumber  Int // 1-3
+  taskName    String
+  location    String
+  description String
+  hints       Json? // { easy: string, medium: string, hard: string }
+  answer      String
+  taskType    String // "dialogue" | "search" | "item"
+
+  // 關聯
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  npc  NPC?
+
+  @@unique([gameId, taskNumber])
+  @@index([gameId])
+}
+
+// ============================================
+// Item 模型
+// ============================================
+model Item {
+  id         String  @id @default(uuid())
+  gameId     String
+  itemNumber Int // 1-3
+  itemName   String
+  itemType   String // "questionCard" | "hintCard" | "specialItem"
+  content    String?
+  usage      String?
+
+  // 關聯
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, itemNumber])
+  @@index([gameId])
+}
+
+// ============================================
+// NPC 模型
+// ============================================
+model NPC {
+  id           String @id @default(uuid())
+  gameId       String
+  taskId       String @unique
+  npcName      String
+  dialogueTree Json // 對話分支樹結構
+  correctPath  Json // 正確對話路徑
+
+  // 關聯
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([gameId])
+  @@index([taskId])
+}
+
+// ============================================
+// GameProgress 模型
+// ============================================
+model GameProgress {
+  id                   String   @id @default(uuid())
+  gameId               String
+  playerSessionId      String // 玩家 session 識別
+  currentTask          Int      @default(1)
+  collectedItems       Json     @default("[]") // Item ID 陣列
+  conversationState    Json? // 對話狀態
+  puzzleSolved         Boolean  @default(false)
+  finalPasswordEntered Boolean  @default(false)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  // 關聯
+  game        Game         @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  submissions Submission[]
+
+  @@unique([gameId, playerSessionId])
+  @@index([gameId])
+  @@index([playerSessionId])
+}
+
+// ============================================
+// Submission 模型
+// ============================================
+model Submission {
+  id             String   @id @default(uuid())
+  gameId         String
+  gameProgressId String
+  step           Int // 第 N 關/任務
+  answer         String
+  correct        Boolean
+  ip             String?
+  timestamp      DateTime @default(now())
+
+  // 關聯
+  game         Game         @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  gameProgress GameProgress @relation(fields: [gameProgressId], references: [id], onDelete: Cascade)
+
+  @@index([gameId])
+  @@index([gameProgressId])
+  @@index([timestamp])
+}
