@@ -13,27 +13,32 @@
 
 ## 📋 專案概述
 
-本系統是一個可讓使用者「自行產生一份專屬的實境解謎遊戲」的網頁服務。使用者輸入「受贈者、地點、三組答案、結語、場景圖片」後，系統會：
+本專案分為三個主要開發階段：
 
-1. 自動生成完整故事包（含 intro、提示文字、多難度提示）
-2. 產生可下載列印的 PDF 任務書
-3. 自動建立受贈者使用的「解謎驗證頁」（/play/[slug]）
-4. 提供登入系統、儀表板管理已建立的遊戲
-5. 所有邏輯（提示編寫、故事撰寫）皆整合 AI 生成
+### 階段一：Demo 遊戲開發
+**目標**：完成一個完整的實境解謎遊戲範例，驗證遊戲流程與技術可行性
 
----
+### 階段二：PDF 產生器開發
+**目標**：基於 demo 遊戲的經驗，開發可自動產生遊戲任務書的 PDF 產生器
 
-## 🔄 使用者流程（User Flow）
-
-```
-登入 → 建立解謎方案 → AI 預覽故事與提示 → 產出 PDF → 分享玩法連結
-            ↓
-     受贈者進入 play/[slug] 網站 → 逐關輸入答案 → 成功顯示結語動畫
-```
+### 階段三：遊戲產生器規劃與實作
+**目標**：規劃可自訂項目，實作讓使用者自行輸入參數來產生專屬遊戲的系統
 
 ---
 
-## 🎯 主要功能描述
+## 🔄 最終系統使用者流程（User Flow）
+
+```
+【遊戲建立者】
+登入 → 建立解謎方案 → 設定任務/道具/NPC → AI 預覽故事與提示 → 產出 PDF → 分享玩法連結
+
+【遊戲玩家（受贈者）】
+收到 PDF → 掃描 QR Code 進入 play/[slug] → 依序完成任務 → 收集道具 → 解謎 → 輸入最終密碼 → 成功顯示結語動畫
+```
+
+---
+
+## 🎯 主要功能描述（階段三完成後）
 
 ### (1) 使用者帳號系統
 - Email + Password 註冊/登入（NextAuth Credentials）
@@ -41,17 +46,21 @@
 
 ### (2) 方案建立（Create Game）
 使用者可輸入：
-- 受贈者名字
-- 多個地點（至少 1 個）
-- 三組密碼（作為謎題答案）
-- 結語訊息
-- 上傳場景圖（可選）
-- ⚡ 同步 AI 預覽（右側）：intro、三關提示、潤飾後結語
+- **基本資訊**：受贈者名字、開場故事、結語訊息
+- **地點設定**：多個地點（至少 1 個）、地點順序、地點圖片
+- **任務設定**：三個主要任務（任務名稱、地點、描述、提示、答案）
+- **NPC 對話設定**：NPC 角色、對話分支樹、對話內容
+- **道具設定**：三個道具（題目卡、提示卡、特殊道具）及其內容
+- **解謎設定**：解謎類型、最終密碼、解謎提示
+- **視覺設定**：場景圖片、道具圖片、主題風格
+- ⚡ **同步 AI 預覽**（右側）：intro、任務提示、NPC 對話、解謎邏輯、潤飾後結語
 
 ### (3) AI 生成功能
-- 即時文案產生（preview）
-- 在建立方案時離線生成：
+- **即時文案產生**（preview）：開場故事、任務提示、NPC 對話預覽
+- **在建立方案時離線生成**：
   - 多層提示（easy/med/hard）
+  - NPC 對話內容生成
+  - 解謎邏輯說明生成
   - 兩階段失敗提示（fail_hint_1 / fail_hint_2）
 - 自動微調文體以符合神秘風格
 
@@ -59,22 +68,29 @@
 - React‑PDF 生成神秘風格任務冊
 - 內容包含：
   - 封面（受贈者 + intro + 場景圖）
-  - 任務卡（每個地點的提示、填答區）
+  - 任務卡（三個任務的提示、填答區）
+  - 道具說明頁（三個道具的說明）
+  - 解謎頁（解謎步驟、密碼輸入提示）
   - 結語頁
   - QR Code（指向 play/[slug]）
 
 ### (5) 遊玩驗證頁 /play/[slug]
-- 三關依序解鎖，正確才前往下一關
-- 失敗兩次後跳提示一；第三次後跳提示二
-- 全部正確後顯示神秘結語動畫
-- 記錄 submission（答案、是否正確、IP）
+- **任務階段**：三個任務依序解鎖，完成任務才能收集道具
+- **NPC 對話系統**：分支對話樹，需選擇正確對話路徑
+- **場景搜尋**：互動式搜尋功能
+- **道具收集**：收集三個道具後進入解謎階段
+- **解謎階段**：使用道具解謎，輸入最終密碼
+- **驗證機制**：各階段答案驗證，失敗後提供提示
+- **最終階段**：全部正確後顯示神秘結語動畫
+- **記錄功能**：記錄 submission（任務進度、答案、是否正確、IP）
 
 ### (6) 儀表板 Dashboard
 - 顯示使用者已建立的解謎方案列表
 - 每筆可：
   - 查看 PDF
   - 查看 slug 分享連結
-  - 查看通關紀錄
+  - 查看通關紀錄（任務完成情況、道具收集情況）
+  - 編輯遊戲設定
   - 刪除
 
 ---
@@ -90,40 +106,109 @@
 
 ### 後端系統（Next API）
 
-主要 API Route：
-
+#### 遊戲管理
 | 路由                   | 方法               | 功能                 |
 | -------------------- | ---------------- | ------------------ |
 | `/api/games`         | POST             | 建立新方案（含 AI 離線生成）   |
 | `/api/games`         | GET              | 列出我的所有方案           |
 | `/api/games/[id]`    | GET/PATCH/DELETE | 讀取/更新/刪除           |
-| `/api/verify/[slug]` | POST             | 檢查第 N 關答案是否正確 + 記錄 |
+
+#### 任務與道具管理
+| 路由                   | 方法               | 功能                 |
+| -------------------- | ---------------- | ------------------ |
+| `/api/tasks`         | POST/GET         | 建立/列出任務           |
+| `/api/tasks/[id]`    | GET/PATCH/DELETE | 讀取/更新/刪除任務        |
+| `/api/items`         | POST/GET         | 建立/列出道具           |
+| `/api/items/[id]`    | GET/PATCH/DELETE | 讀取/更新/刪除道具        |
+
+#### 遊戲進行（Demo 遊戲與產生器共用）
+| 路由                   | 方法               | 功能                 |
+| -------------------- | ---------------- | ------------------ |
+| `/api/game-progress` | POST/GET         | 建立/讀取遊戲進度         |
+| `/api/npc/dialogue`  | POST             | NPC 對話處理           |
+| `/api/scene/search`  | POST             | 場景搜尋互動            |
+| `/api/items/collect` | POST             | 道具收集              |
+| `/api/puzzle/solve`  | POST             | 解謎驗證              |
+| `/api/final/verify`  | POST             | 最終密碼驗證 + 記錄       |
+
+#### AI 與檔案
+| 路由                   | 方法               | 功能                 |
+| -------------------- | ---------------- | ------------------ |
 | `/api/ai/preview`    | POST             | Create 時即時 AI 預覽   |
+| `/api/ai/compose`    | POST             | 離線生成提示、對話、解謎邏輯  |
 | `/api/upload`        | POST             | 圖片上傳（multer）       |
+| `/api/pdf/generate`  | POST             | 產生 PDF 任務書         |
 
 ### 資料庫（Prisma + SQLite/Postgres）
 
 #### Prisma Schema 重點
 - User（使用者）
 - Game（解謎方案）
+- Task（任務設定）
+- Item（道具設定）
+- NPC（NPC 對話設定）
+- GameProgress（遊戲進度）
 - Submission（受贈者的答案紀錄）
 
 #### Game 欄位包含：
 - id、slug
 - ownerId
 - recipientName
-- locations: String[]
-- password1/2/3
-- endingMessage
-- sceneImageUrl
+- openingStory（開場故事）
+- endingMessage（結語訊息）
+- locations: String[]（地點列表）
+- finalPassword（最終密碼）
+- sceneImageUrl（場景圖片）
+- themeStyle（主題風格）
 - puzzleTexts（AI 生成的所有提示 JSON）
 
-#### Submission 欄位：
+#### Task 欄位（三個主要任務）：
+- id
 - gameId
-- step（第 N 關）
+- taskNumber（任務編號 1/2/3）
+- taskName（任務名稱）
+- location（任務地點）
+- description（任務描述）
+- hints: JSON（多層次提示：easy/med/hard）
+- answer（任務答案/密碼）
+- taskType（任務類型：dialogue/search/item）
+
+#### Item 欄位（三個道具）：
+- id
+- gameId
+- itemNumber（道具編號 1/2/3）
+- itemName（道具名稱）
+- itemType（道具類型：questionCard/hintCard/specialItem）
+- content（道具內容）
+- usage（使用方式說明）
+
+#### NPC 欄位（NPC 對話設定）：
+- id
+- gameId
+- taskId（對應的任務）
+- npcName（NPC 名稱）
+- dialogueTree: JSON（對話分支樹結構）
+- correctPath: JSON（正確對話路徑）
+
+#### GameProgress 欄位（玩家進度）：
+- id
+- gameId
+- playerSessionId（玩家 session）
+- currentTask（當前任務進度）
+- collectedItems: JSON（已收集道具列表）
+- conversationState: JSON（對話狀態）
+- puzzleSolved（是否完成解謎）
+- finalPasswordEntered（是否輸入最終密碼）
+
+#### Submission 欄位：
+- id
+- gameId
+- gameProgressId
+- step（第 N 關/任務）
 - answer
 - correct
 - ip
+- timestamp
 
 ### AI 架構
 
@@ -141,8 +226,9 @@
 
 ### PDF 產生
 - 使用 `@react-pdf/renderer`
-- 共三頁：封面 / 任務卡 / 結語
+- 內容包含：封面 / 任務卡（三頁）/ 道具說明頁（三頁）/ 解謎頁 / 結語頁
 - QRCode（`qrcode` 套件）轉成 DataURL 放入 PDF
+- 神秘風格設計（深色主題、神秘字體）
 
 ### 安全與節流
 - `/api/verify/[slug]` → Rate limit
@@ -156,88 +242,120 @@
 
 > 兩人：A（後端/資料/AI）＋ B（前端/UI/互動）
 
-### Week 1 — 專案初始化、登入系統、資料庫（Tag: v0.1）
-**🎯 里程碑：完成 Auth + Prisma + 基礎 API（/games）**
+### 階段一：Demo 遊戲開發（Week 1-2, Tag: v0.1-v0.2）
+
+**🎯 里程碑：完成一個可遊玩的 demo 遊戲，驗證遊戲流程與技術可行性**
+
+#### Week 1 — 專案初始化、Demo 遊戲基礎架構
 
 **A（後端）：**
-- NextAuth（Credentials）
-- Prisma schema：User / Game / Submission
+- NextAuth（Credentials Provider）
+- Prisma schema：User / Game / Task / Item / NPC / GameProgress / Submission
 - `/api/games`（POST + GET）
+- `/api/game-progress`（遊戲進度管理）
 - prisma migrate + DB 設定
 
 **B（前端）：**
 - Next/Tailwind 專案結構
-- /dashboard 列出所有 Game（假資料）
-- /create 雛形表單（無功能）
+- /demo-game 頁面（demo 遊戲主頁）
+- 包裹開啟動畫
+- 地圖選擇介面
 
-### Week 2 — 上傳 API & PDF 初版（Tag: v0.2）
-**🎯 里程碑：圖片上傳可用、PDF 可下載**
+#### Week 2 — Demo 遊戲完整功能
 
-**A：**
-- `/api/upload`（multer 本地）
-- PDF 雛形（封面 + 任務卡架構）
+**A（後端）：**
+- `/api/npc/dialogue`（NPC 對話系統）
+- `/api/scene/search`（場景搜尋互動）
+- `/api/items/collect`（道具收集）
+- `/api/puzzle/solve`（解謎驗證）
+- `/api/final/verify`（最終密碼驗證）
 
-**B：**
-- /create 表單整合上傳＋預覽
-- /game/[id] 增加 PDFDownloadLink
+**B（前端）：**
+- NPC 對話系統 UI（分支對話樹）
+- 場景搜尋互動介面
+- 道具收集系統 UI
+- 解謎介面（NaOH 使用、密碼輸入）
+- 置物櫃密碼驗證介面
+- 結語動畫
 
-### Week 3 — 遊玩流程 & 驗證 + 初步部署（Tag: v0.3）
-**🎯 里程碑：/play/[slug] → 三關驗證流程完成 + 可部署版本供 alpha test**
+---
 
-**A：**
-- `/api/verify/[slug]`（紀錄 Submission）
-- slug 產生器
-- **初步部署 Vercel + DB（SQLite 或簡易 Postgres）**
-- **基本環境變數設定**
+### 階段二：PDF 產生器開發（Week 3-4, Tag: v0.3-v0.4）
 
-**B：**
-- /play/[slug] UI：逐關流程、成功動畫
-- Dashboard 顯示通關紀錄
-- **基本錯誤處理與載入狀態**
+**🎯 里程碑：可產生完整的遊戲任務書 PDF，PDF 包含所有必要資訊**
 
-### Week 4 — AI 組合 + 部署優化（Tag: v0.4）
-**🎯 里程碑：AI 預覽面板 + 建立方案時離線生成提示 + 穩定部署版本**
+#### Week 3 — PDF 基礎架構
 
-**⚠️ 重要：Week 4 前需完成**
-- ✅ 專案框架架好，有初步功能
+**A（後端）：**
+- `/api/pdf/generate`（PDF 產生 API）
+- React-PDF 基礎架構
+- 封面頁、任務卡頁面模板
+- QR Code 整合
+
+**B（前端）：**
+- PDF 預覽功能
+- PDF 下載按鈕
+- /game/[id] 增加 PDF 相關功能
+
+#### Week 4 — PDF 完整功能
+
+**A（後端）：**
+- 道具說明頁模板
+- 解謎頁模板
+- 結語頁模板
+- PDF 樣式優化（神秘風格）
+- **初步部署 Vercel + DB**
+
+**B（前端）：**
+- PDF 完整預覽
+- PDF 樣式調整介面
+- **部署版本 UI 基本優化**
+
+---
+
+### 階段三：遊戲產生器規劃與實作（Week 5-6, Tag: v0.9-v1.0）
+
+**🎯 里程碑：完成遊戲產生器系統，使用者可自行輸入參數產生專屬遊戲**
+
+**⚠️ 重要：Week 5 前需完成**
+- ✅ Demo 遊戲完整可玩
+- ✅ PDF 產生器可用
 - ✅ 有初期的使用者（alpha test users）
 - ✅ 可供其他組的同學檢查（deployed version）
 
-**A：**
-- `/api/ai/preview`（即時）
-- composePuzzles（離線生成提示）
-- Game 新增 puzzleTexts JSON 欄位
-- **部署環境優化（錯誤處理、Log）**
-- **資料庫遷移檢查（SQLite→Postgres 準備）**
+#### Week 5 — 產生器核心功能
 
-**B：**
-- /create 右側 AI 預覽區
-- /play 接入 fail_hint_1/2
-- **部署版本 UI 基本優化**
-
-### Week 5 — PDF 完成、CI/CD、部署優化（Tag: v0.9）
-**🎯 里程碑：PDF 完成度 100% + CI/CD 完整 + 生產環境穩定**
-
-**A：**
-- GitHub Actions（lint/typecheck/build）
+**A（後端）：**
+- `/api/games` 擴充（支援完整遊戲設定）
+- `/api/tasks`（任務管理 API）
+- `/api/items`（道具管理 API）
+- `/api/npc`（NPC 管理 API）
+- `/api/ai/preview`（即時 AI 預覽）
+- `/api/ai/compose`（離線生成提示、對話、解謎邏輯）
 - **完整部署流程（Postgres 遷移、環境變數管理）**
-- `/api/ai/polish`（可選）
-- **API 效能優化**
+- GitHub Actions（lint/typecheck/build）
 
-**B：**
-- PDF 最終版（黑底神秘風格、QR code）
+**B（前端）：**
+- /create 完整表單（所有可自訂項目）
+- AI 預覽面板（右側即時預覽）
+- 任務設定介面
+- NPC 對話編輯器
+- 道具設定介面
 - /game/[id] 美化 + 分享按鈕
 
-### Week 6 — 壓測、補文件、期末準備（Tag: v1.0）
-**🎯 里程碑：Demo 全流程可跑，文件完成**
+#### Week 6 — 優化與文件
 
-**A：**
-- 優化 verify API（節流、錯誤碼）
+**A（後端）：**
+- 優化 API（節流、錯誤碼）
 - 伺服器 Log + 簡易 unit test
+- API 效能優化
+- 資料庫優化
 
-**B：**
-- README、簡報、操作影片
+**B（前端）：**
 - 前端可用性改善（mobile 優化）
+- 錯誤處理完善
+- README、簡報、操作影片
+- 使用者體驗優化
 
 ---
 
@@ -282,14 +400,23 @@ Merge 方式：
 - develop → main：每週一次
 
 ### Tag（版本）規範
-每週收尾：
+
+#### 階段一：Demo 遊戲
 ```
-v0.1 – 身份驗證完成
-v0.2 – 上傳 & PDF
-v0.3 – play/slug 完成
-v0.4 – AI 整合
-v0.9 – CI + 部署
-v1.0 – Final Demo
+v0.1 – 專案初始化、登入系統、資料庫
+v0.2 – Demo 遊戲完整功能（NPC 對話、場景搜尋、道具收集、解謎）
+```
+
+#### 階段二：PDF 產生器
+```
+v0.3 – PDF 基礎架構（封面、任務卡）
+v0.4 – PDF 完整功能（道具說明、解謎頁、結語頁）
+```
+
+#### 階段三：遊戲產生器
+```
+v0.9 – 產生器核心功能（完整表單、AI 整合、部署）
+v1.0 – Final Demo（優化、文件完成）
 ```
 
 ### Git 操作示例
@@ -313,26 +440,7 @@ git push -u origin feature/create-form
 
 ## ⚠️ 重要開發規則
 
-### 1. 開發者角色與工作範圍
-- **本開發者負責：A（後端/資料/AI）**
-- **主要工作範圍：**
-  - API 路由開發（`/api/*`）
-  - 資料庫設計與 Prisma Schema
-  - AI 整合（preview、compose、vision）
-  - PDF 產生邏輯（使用 @react-pdf/renderer）
-  - 檔案上傳處理
-  - CI/CD 設定與部署
-  - 後端安全性與節流
-- **不負責範圍：**
-  - 前端頁面元件（`app/*/page.tsx` 中的 UI）
-  - TailwindCSS 樣式設計
-  - Framer Motion 動畫實作
-  - 前端表單驗證 UI
-  - 前端路由保護（middleware 除外）
-- **協作注意事項：**
-  - API 設計需考慮前端使用需求，提供清晰的請求/回應格式
-  - 資料庫 Schema 變更需與前端協調
-  - 保留整體專案架構說明以了解前後端整合
+
 
 ### 2. 檔案管理規則
 - **非必要不隨意新增檔案**，如新增測試用檔案，使用完請刪除
