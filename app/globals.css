@@ -757,6 +757,28 @@ button:focus-visible {
   margin: 0;
 }
 
+/* Gift Box Opening Animation Styles */
+.mystic-gift--opening {
+  animation: none;
+}
+
+.mystic-gift--opening .mystic-gift__lid {
+  animation: none;
+}
+
+.mystic-gift__content-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(178, 146, 255, 0.1) 40%,
+    transparent 70%
+  );
+  pointer-events: none;
+  border-radius: 18px;
+}
+
 @media (max-width: 768px) {
   .mystic-shell {
     padding: 2rem 1.25rem 3rem;

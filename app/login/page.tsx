@@ -2,7 +2,6 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState, Suspense } from 'react'
-import type { FormEvent } from 'react'
 import { useForm } from 'react-hook-form'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -55,28 +54,6 @@ function LoginForm() {
     }
   }
 
-  const onDemoLogin = async (event: FormEvent<HTMLButtonElement>) => {
-    event.preventDefault()
-    try {
-      setFormError(null)
-      const result = await signIn('credentials', {
-        email: 'test@example.com',
-        password: 'test1234',
-        redirect: false,
-      })
-
-      if (result?.error) {
-        setFormError('Demo 帳號尚未建立，請先註冊。')
-        return
-      }
-
-      router.push('/dashboard')
-      router.refresh()
-    } catch {
-      setFormError('Demo 帳號尚未建立，請先註冊。')
-    }
-  }
-
   return (
     <div className="form-panel">
       <h1 className="form-panel__title">歡迎回到謎團工作室</h1>
@@ -102,10 +79,6 @@ function LoginForm() {
 
         <button className="form__submit" type="submit" disabled={isSubmitting}>
           {isSubmitting ? '登入中...' : '登入'}
-        </button>
-
-        <button className="form__ghost-button" onClick={onDemoLogin} type="button">
-          使用 Demo 帳號
         </button>
       </form>
 

@@ -1,14 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useRouter } from 'next/navigation'
 
-type GamePhase = 'package' | 'opening' | 'content' | 'letter' | 'map'
+type GamePhase = 'idle' | 'content' | 'letter' | 'map'
 
 export default function DemoGamePage() {
-  const router = useRouter()
-  const [phase, setPhase] = useState<GamePhase>('package')
+  const [phase, setPhase] = useState<GamePhase>('idle')
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null)
 
   const locations = [
@@ -17,13 +15,18 @@ export default function DemoGamePage() {
     { id: 'mrt', name: '捷運站', unlocked: false },
   ]
 
-  const handlePackageClick = () => {
-    if (phase === 'package') {
-      setPhase('opening')
-      setTimeout(() => setPhase('content'), 1000)
-      setTimeout(() => setPhase('letter'), 2000)
+  // 監聽禮物盒打開事件
+  useEffect(() => {
+    const handleGiftOpened = () => {
+      setPhase('content')
+      setTimeout(() => setPhase('letter'), 1500)
     }
-  }
+
+    window.addEventListener('gift-opened', handleGiftOpened)
+    return () => {
+      window.removeEventListener('gift-opened', handleGiftOpened)
+    }
+  }, [])
 
   const handleStartGame = () => {
     setPhase('map')
@@ -38,52 +41,14 @@ export default function DemoGamePage() {
     }
   }
 
+  // 如果還在等待禮物盒打開，不顯示內容
+  if (phase === 'idle') {
+    return null
+  }
+
   return (
     <div className="demo-game">
       <AnimatePresence mode="wait">
-        {phase === 'package' && (
-          <motion.div
-            key="package"
-            initial={{ x: '-100vw', opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: '100vw', opacity: 0 }}
-            transition={{ duration: 1, ease: 'easeOut' }}
-            className="demo-game__package-container"
-            onClick={handlePackageClick}
-            style={{ cursor: 'pointer' }}
-          >
-            <motion.div
-              className="demo-game__package"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <div className="demo-game__package-box" />
-              <div className="demo-game__package-ribbon" />
-            </motion.div>
-            <p className="demo-game__hint">點擊包裹開啟</p>
-          </motion.div>
-        )}
-
-        {phase === 'opening' && (
-          <motion.div
-            key="opening"
-            initial={{ scale: 1 }}
-            animate={{ scale: 1.2, rotateY: 45 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1 }}
-            className="demo-game__package-container"
-          >
-            <div className="demo-game__package demo-game__package--opening">
-              <motion.div
-                className="demo-game__package-lid"
-                animate={{ rotateX: -120, y: -50 }}
-                transition={{ duration: 1, ease: 'easeInOut' }}
-              />
-              <div className="demo-game__package-box" />
-            </div>
-          </motion.div>
-        )}
-
         {phase === 'content' && (
           <motion.div
             key="content"
@@ -183,8 +148,6 @@ export default function DemoGamePage() {
           </motion.div>
         )}
       </AnimatePresence>
-
     </div>
   )
 }
-
