@@ -1,0 +1,59 @@
+import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
+import { auth } from '@/app/api/auth/[...nextauth]/route'
+
+/**
+ * Middleware 保護路由
+ * 保護的路由：/dashboard, /create, /game/[id]
+ * 未登入的使用者會被導向 /login
+ */
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl
+
+  // 定義需要保護的路由
+  const protectedRoutes = [
+    '/dashboard',
+    '/create',
+    '/game',
+  ]
+
+  // 檢查是否為需要保護的路由
+  const isProtectedRoute = protectedRoutes.some((route) =>
+    pathname.startsWith(route)
+  )
+
+  if (!isProtectedRoute) {
+    // 不需要保護的路由，直接通過
+    return NextResponse.next()
+  }
+
+  // 取得當前 session
+  const session = await auth()
+
+  // 如果未登入，導向登入頁面
+  if (!session?.user) {
+    const loginUrl = new URL('/login', request.url)
+    // 儲存原本要前往的 URL，登入後可以導向回來
+    loginUrl.searchParams.set('callbackUrl', pathname)
+    return NextResponse.redirect(loginUrl)
+  }
+
+  // 已登入，允許通過
+  return NextResponse.next()
+}
+
+// 設定 middleware 要執行的路由
+export const config = {
+  matcher: [
+    /*
+     * 匹配所有路徑，除了：
+     * - api (API routes)
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     * - public folder
+     */
+    '/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+  ],
+}
+
