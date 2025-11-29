@@ -57,7 +57,7 @@ export const createGameProgressSchema = z.object({
 
 // 更新遊戲進度 Schema
 export const updateGameProgressSchema = z.object({
-  currentTask: z.number().int().min(1).max(3).optional(),
+  currentTask: z.number().int().min(1).max(4).optional(),
   collectedItems: z.array(z.string()).optional(),
   conversationState: z.record(z.string(), z.unknown()).optional(),
   puzzleSolved: z.boolean().optional(),
