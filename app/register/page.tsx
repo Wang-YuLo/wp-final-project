@@ -1,9 +1,11 @@
+'use client'
+
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router-dom'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { z } from 'zod'
-import { useAuth } from '../auth/AuthContext.tsx'
 
 const registerSchema = z
   .object({
@@ -19,9 +21,8 @@ const registerSchema = z
 
 type RegisterFormValues = z.infer<typeof registerSchema>
 
-const RegisterPage = () => {
-  const { register: registerUser } = useAuth()
-  const navigate = useNavigate()
+export default function RegisterPage() {
+  const router = useRouter()
   const [formError, setFormError] = useState<string | null>(null)
 
   const {
@@ -41,12 +42,24 @@ const RegisterPage = () => {
   const onSubmit = async (data: RegisterFormValues) => {
     try {
       setFormError(null)
-      await registerUser({
-        name: data.name.trim(),
-        email: data.email.trim(),
-        password: data.password,
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: data.name.trim(),
+          email: data.email.trim(),
+          password: data.password,
+        }),
       })
-      navigate('/login', { state: { fromRegister: true } })
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        setFormError(result.error || '註冊失敗，請再試一次')
+        return
+      }
+
+      router.push('/login?fromRegister=true')
     } catch (error) {
       setFormError(error instanceof Error ? error.message : '註冊失敗，請再試一次')
     }
@@ -92,14 +105,9 @@ const RegisterPage = () => {
       </form>
 
       <p className="form-panel__footer">
-        已經是謎團成員？<Link to="/login">直接登入</Link>
+        已經是謎團成員？<Link href="/login">直接登入</Link>
       </p>
     </div>
   )
 }
-
-export default RegisterPage
-
-
-
 

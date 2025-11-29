@@ -1,13 +1,22 @@
+'use client'
+
 import type { ReactNode } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { useAuth } from '../auth/AuthContext.tsx'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useSession, signOut } from 'next-auth/react'
 
 type MysticLayoutProps = {
   children: ReactNode
 }
 
-const MysticLayout = ({ children }: MysticLayoutProps) => {
-  const { user, logout } = useAuth()
+export default function MysticLayout({ children }: MysticLayoutProps) {
+  const { data: session } = useSession()
+  const pathname = usePathname()
+  const user = session?.user
+
+  const handleLogout = async () => {
+    await signOut({ callbackUrl: '/login' })
+  }
 
   return (
     <div className="mystic-shell">
@@ -16,51 +25,43 @@ const MysticLayout = ({ children }: MysticLayoutProps) => {
       <div className="mystic-glow mystic-glow--two" />
 
       <header className="mystic-header">
-        <Link to={user ? '/dashboard' : '/login'} className="mystic-brand">
+        <Link href={user ? '/dashboard' : '/login'} className="mystic-brand">
           ARG MYSTIQUE
         </Link>
 
         <nav className="mystic-nav">
           {user ? (
             <>
-              <NavLink
-                to="/dashboard"
-                className={({ isActive }) =>
-                  isActive ? 'mystic-nav__link active' : 'mystic-nav__link'
-                }
+              <Link
+                href="/dashboard"
+                className={pathname === '/dashboard' ? 'mystic-nav__link active' : 'mystic-nav__link'}
               >
                 Dashboard
-              </NavLink>
-              <NavLink
-                to="/create"
-                className={({ isActive }) =>
-                  isActive ? 'mystic-nav__link active' : 'mystic-nav__link'
-                }
+              </Link>
+              <Link
+                href="/create"
+                className={pathname === '/create' ? 'mystic-nav__link active' : 'mystic-nav__link'}
               >
                 建立 Game
-              </NavLink>
-              <button className="mystic-nav__button" onClick={logout} type="button">
+              </Link>
+              <button className="mystic-nav__button" onClick={handleLogout} type="button">
                 登出
               </button>
             </>
           ) : (
             <>
-              <NavLink
-                to="/login"
-                className={({ isActive }) =>
-                  isActive ? 'mystic-nav__link active' : 'mystic-nav__link'
-                }
+              <Link
+                href="/login"
+                className={pathname === '/login' ? 'mystic-nav__link active' : 'mystic-nav__link'}
               >
                 登入
-              </NavLink>
-              <NavLink
-                to="/register"
-                className={({ isActive }) =>
-                  isActive ? 'mystic-nav__link active' : 'mystic-nav__link'
-                }
+              </Link>
+              <Link
+                href="/register"
+                className={pathname === '/register' ? 'mystic-nav__link active' : 'mystic-nav__link'}
               >
                 註冊
-              </NavLink>
+              </Link>
             </>
           )}
         </nav>
@@ -89,4 +90,3 @@ const MysticLayout = ({ children }: MysticLayoutProps) => {
   )
 }
 
-export default MysticLayout
