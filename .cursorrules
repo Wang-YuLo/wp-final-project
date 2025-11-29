@@ -364,12 +364,55 @@
 > 目標：兩人協作不互相覆蓋、不踩 code，版本可回溯。
 
 ### 分支（Branch）規範
+
+#### 主要分支
+
 ```
-main       → 穩定可 Demo
-develop    → 每週整合分支
-feature/*  → 每個小功能各一條
-hotfix/*   → 緊急修正
+main       → 穩定可 Demo（生產環境版本）
+develop    → 每週整合分支（前後端共用，用於整合測試）
 ```
+
+#### 功能分支
+
+```
+feature/backend-*   → 後端功能開發（A 負責）
+feature/frontend-*   → 前端功能開發（B 負責）
+feature/*            → 通用功能（前後端都需要）
+```
+
+#### 其他分支
+
+```
+hotfix/*   → 緊急修正（從 main 分支）
+```
+
+#### 分支命名範例
+
+**後端功能：**
+- `feature/backend-week1-auth` - Week 1 認證系統
+- `feature/backend-week2-npc-dialogue` - Week 2 NPC 對話 API
+- `feature/backend-pdf-generator` - PDF 產生器
+
+**前端功能：**
+- `feature/frontend-demo-game` - Demo 遊戲頁面
+- `feature/frontend-npc-dialogue-ui` - NPC 對話 UI
+- `feature/frontend-pdf-preview` - PDF 預覽功能
+
+#### 分支策略說明
+
+1. **共用 develop 分支**：
+   - 前後端都在 `develop` 分支整合
+   - 每週定期 merge feature 分支到 `develop`
+   - `develop` 用於整合測試，確保前後端可正常協作
+
+2. **功能分支命名**：
+   - 使用 `backend-*` 或 `frontend-*` 前綴清楚標示負責人
+   - 避免衝突：後端開發 `feature/backend-*`，前端開發 `feature/frontend-*`
+
+3. **main 分支**：
+   - 只接受從 `develop` 的 PR
+   - 每週一次或重要里程碑時 merge `develop` → `main`
+   - 確保 `main` 始終是穩定可 Demo 的版本
 
 ### Commit 規範
 格式：`類型(scope): 描述`
@@ -420,21 +463,47 @@ v1.0 – Final Demo（優化、文件完成）
 ```
 
 ### Git 操作示例
-開發新功能：
-```
-git checkout develop
-git pull
-git checkout -b feature/create-form
-```
 
-完成後：
-```
+#### 開發新功能（後端）：
+
+```bash
+# 1. 切換到 develop 並更新
+git checkout develop
+git pull origin develop
+
+# 2. 建立後端功能分支
+git checkout -b feature/backend-week2-npc-dialogue
+
+# 3. 開發完成後
 git add .
-git commit -m "feat(create): add recipient name field"
-git push -u origin feature/create-form
+git commit -m "feat(backend): implement NPC dialogue API"
+git push -u origin feature/backend-week2-npc-dialogue
 ```
 
 到 GitHub → 開 PR → 指向 `develop`
+
+#### 整合流程：
+
+1. **Feature 分支 → develop**：
+   - 完成功能後，開 PR 從 `feature/backend-*` → `develop`
+   - 使用 **Squash and Merge**
+   - 確保 develop 保持整潔
+
+2. **develop → main**：
+   - 每週一次或重要里程碑
+   - 確保 develop 測試通過後才 merge
+   - 打上版本 tag（如 v0.1, v0.2）
+
+#### 分支重新命名（如果需要）：
+
+```bash
+# 重新命名本地分支
+git branch -m <舊名稱> <新名稱>
+
+# 如果已經 push 到遠端
+git push origin --delete <舊名稱>
+git push origin -u <新名稱>
+```
 
 ---
 
