@@ -31,7 +31,18 @@ export default function ItemBar({ gameProgressId, onItemClick }: ItemBarProps) {
       fetchItems()
       // 定期更新道具列表
       const interval = setInterval(fetchItems, 2000)
-      return () => clearInterval(interval)
+      
+      // 監聽道具收集事件，立即更新道具列表
+      const handleItemCollected = () => {
+        console.log('收到道具收集事件，立即更新道具列表')
+        fetchItems()
+      }
+      window.addEventListener('item-collected', handleItemCollected)
+      
+      return () => {
+        clearInterval(interval)
+        window.removeEventListener('item-collected', handleItemCollected)
+      }
     }
   }, [gameProgressId])
 

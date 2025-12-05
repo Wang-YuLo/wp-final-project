@@ -33,6 +33,11 @@ export default function DialogueSystem({
     itemName: string
     itemNumber: number
   } | null>(null)
+  const [pendingItemUnlocked, setPendingItemUnlocked] = useState<{
+    id: string
+    itemName: string
+    itemNumber: number
+  } | null>(null)
 
   // 載入初始對話
   useEffect(() => {
@@ -109,33 +114,16 @@ export default function DialogueSystem({
       setCurrentDialogue(data.nextDialogue)
 
       // 如果任務完成，顯示獲得道具動畫
-      if (data.taskCompleted && data.itemUnlocked) {
+      if (data.itemUnlocked) {
         setUnlockedItem(data.itemUnlocked)
+        setPendingItemUnlocked(data.itemUnlocked)
         setShowItemUnlocked(true)
-        // 等待動畫完成後觸發完成回調
-        setTimeout(() => {
-          if (onDialogueComplete) {
-            onDialogueComplete(data.itemUnlocked)
-          }
-        }, 2500) // 增加等待時間，讓用戶看到獲得道具的訊息
-      } else if (data.dialogueEnded || !data.nextDialogue.options || data.nextDialogue.options.length === 0) {
-        // 如果對話結束（沒有選項），檢查是否有道具解鎖
-        if (data.itemUnlocked) {
-          setUnlockedItem(data.itemUnlocked)
-          setShowItemUnlocked(true)
-          setTimeout(() => {
-            if (onDialogueComplete) {
-              onDialogueComplete(data.itemUnlocked)
-            }
-          }, 2500)
-        } else {
-          // 對話結束但沒有道具，直接完成
-          setTimeout(() => {
-            if (onDialogueComplete) {
-              onDialogueComplete()
-            }
-          }, 1500)
-        }
+        // 不自動觸發，等待用戶點擊繼續按鈕
+      }
+      
+      // 如果對話結束（沒有選項），確保顯示繼續按鈕
+      if (data.dialogueEnded || !data.nextDialogue.options || data.nextDialogue.options.length === 0) {
+        // 對話結束，等待用戶點擊繼續按鈕
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : '對話處理失敗')
@@ -217,22 +205,29 @@ export default function DialogueSystem({
           </div>
         )}
 
-        {/* 如果對話沒有選項且未顯示獲得道具動畫，顯示繼續按鈕 */}
+        {/* 如果對話沒有選項，顯示繼續按鈕（即使顯示道具動畫也顯示） */}
         {!isTyping && 
          (!currentDialogue.options || currentDialogue.options.length === 0) && 
-         !showItemUnlocked && 
          !loading && (
           <motion.button
             className="dialogue-system__continue"
             onClick={() => {
+              // 如果有待處理的道具，傳遞道具資訊
               if (onDialogueComplete) {
-                onDialogueComplete()
+                onDialogueComplete(pendingItemUnlocked || undefined)
               }
+              // 清除待處理的道具和動畫狀態
+              setPendingItemUnlocked(null)
+              setShowItemUnlocked(false)
             }}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
+            style={{ 
+              marginTop: showItemUnlocked ? '1rem' : '0',
+              zIndex: 10 
+            }}
           >
             繼續
           </motion.button>

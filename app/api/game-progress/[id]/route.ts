@@ -5,7 +5,7 @@ import type { Prisma } from '@prisma/client'
 
 // 更新遊戲進度的驗證 Schema
 const updateGameProgressSchema = z.object({
-  currentTask: z.number().int().min(1).max(3).optional(),
+  currentTask: z.number().int().min(1).max(4).optional(), // 任務三完成後為 4
   collectedItems: z.array(z.string()).optional(),
   conversationState: z.record(z.string(), z.unknown()).optional(),
   puzzleSolved: z.boolean().optional(),

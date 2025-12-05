@@ -1165,6 +1165,243 @@ button:focus-visible {
   margin-bottom: 0.5rem;
 }
 
+/* Breakfast Task Styles */
+.breakfast-task {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.breakfast-task__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.breakfast-task__title {
+  color: #f8f7ff;
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+.breakfast-task__close {
+  background: transparent;
+  border: 1px solid rgba(143, 118, 255, 0.4);
+  border-radius: 8px;
+  color: #f8f7ff;
+  font-size: 1.5rem;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.breakfast-task__close:hover {
+  background: rgba(20, 12, 40, 0.8);
+  border-color: rgba(199, 157, 255, 0.6);
+}
+
+.breakfast-task__content {
+  width: 100%;
+}
+
+.breakfast-task__step {
+  width: 100%;
+}
+
+.breakfast-task__step-header {
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.breakfast-task__step-header h3 {
+  color: #f8f7ff;
+  font-size: 1.3rem;
+  margin: 0 0 0.75rem;
+}
+
+.breakfast-task__step-description {
+  color: rgba(244, 243, 255, 0.8);
+  font-size: 1rem;
+  margin: 0;
+}
+
+.breakfast-task__hint {
+  color: rgba(199, 157, 255, 0.8);
+  font-size: 0.95rem;
+  text-align: center;
+  margin-top: 1rem;
+  padding: 1rem;
+  background: rgba(20, 12, 40, 0.5);
+  border-radius: 10px;
+  border: 1px solid rgba(143, 118, 255, 0.3);
+}
+
+.breakfast-task__image-container {
+  position: relative;
+  width: 100%;
+  border-radius: 15px;
+  overflow: hidden;
+  border: 2px solid rgba(143, 118, 255, 0.3);
+  margin-bottom: 1.5rem;
+}
+
+.breakfast-task__image {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.breakfast-task__classmate-marker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(14, 9, 27, 0.9);
+  border: 2px solid rgba(199, 157, 255, 0.6);
+  border-radius: 15px;
+  padding: 1rem 1.5rem;
+  color: #f8f7ff;
+  pointer-events: none;
+}
+
+.breakfast-task__classmate-icon {
+  font-size: 3rem;
+}
+
+.breakfast-task__classmate-marker p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: rgba(199, 157, 255, 0.9);
+}
+
+.breakfast-task__breakfast-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.breakfast-task__option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  background: rgba(14, 9, 27, 0.75);
+  border: 2px solid rgba(143, 118, 255, 0.3);
+  border-radius: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.breakfast-task__option:hover {
+  border-color: rgba(199, 157, 255, 0.6);
+  background: rgba(20, 12, 40, 0.85);
+}
+
+.breakfast-task__option-icon {
+  font-size: 3rem;
+}
+
+.breakfast-task__option p {
+  margin: 0;
+  color: #f8f7ff;
+  font-size: 0.95rem;
+}
+
+.breakfast-task__action-button {
+  width: 100%;
+  padding: 1rem 2rem;
+  background: linear-gradient(135deg, #d6c2ff, #f7a9ff);
+  border: none;
+  border-radius: 15px;
+  color: #130819;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.breakfast-task__action-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(178, 135, 255, 0.4);
+}
+
+.breakfast-task__action-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.breakfast-task__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  color: #f8f7ff;
+}
+
+.breakfast-task__spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid rgba(143, 118, 255, 0.3);
+  border-top-color: rgba(199, 157, 255, 0.8);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+.breakfast-task__error {
+  margin-top: 1.5rem;
+  background: rgba(220, 38, 38, 0.2);
+  border: 1px solid rgba(220, 38, 38, 0.5);
+  border-radius: 10px;
+  padding: 1rem;
+  color: #fca5a5;
+  text-align: center;
+}
+
+.breakfast-task__result {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border-radius: 15px;
+  text-align: center;
+}
+
+.breakfast-task__result--success {
+  background: rgba(34, 197, 94, 0.2);
+  border: 2px solid rgba(34, 197, 94, 0.5);
+  color: #86efac;
+}
+
+.breakfast-task__result--failure {
+  background: rgba(220, 38, 38, 0.2);
+  border: 2px solid rgba(220, 38, 38, 0.5);
+  color: #fca5a5;
+}
+
+.breakfast-task__result-message {
+  font-size: 1.2rem;
+  margin: 0 0 1rem;
+}
+
+.breakfast-task__item-unlocked {
+  margin-top: 1rem;
+}
+
+.breakfast-task__item-icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
 /* Item Bar Styles */
 .item-bar {
   position: fixed;

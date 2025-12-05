@@ -15,6 +15,7 @@ export default function EndingAnimation({
 }: EndingAnimationProps) {
   const [displayedText, setDisplayedText] = useState('')
   const [showButtons, setShowButtons] = useState(false)
+  const [giftClicked, setGiftClicked] = useState(false)
   const router = useRouter()
 
   useEffect(() => {
@@ -60,25 +61,34 @@ export default function EndingAnimation({
         </motion.div>
       </motion.div>
 
-      <motion.div
-        className="ending-animation__gift"
-        initial={{ scale: 0, y: 100, opacity: 0 }}
-        animate={{ scale: 1, y: 0, opacity: 1 }}
-        transition={{ delay: 1.5, type: 'spring', stiffness: 200 }}
-      >
-        <div className="ending-animation__gift-icon">🎁</div>
-        <motion.div
-          className="ending-animation__gift-glow"
-          animate={{
-            boxShadow: [
-              '0 0 20px rgba(255, 215, 0, 0.5)',
-              '0 0 40px rgba(255, 215, 0, 0.8)',
-              '0 0 20px rgba(255, 215, 0, 0.5)',
-            ],
-          }}
-          transition={{ duration: 2, repeat: Infinity }}
-        />
-      </motion.div>
+      <AnimatePresence>
+        {!giftClicked && (
+          <motion.div
+            className="ending-animation__gift"
+            initial={{ scale: 0, y: 100, opacity: 0 }}
+            animate={{ scale: 1, y: 0, opacity: 1 }}
+            exit={{ scale: 0, y: -50, opacity: 0 }}
+            transition={{ delay: 1.5, type: 'spring', stiffness: 200 }}
+            onClick={() => setGiftClicked(true)}
+            style={{ cursor: 'pointer' }}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+          >
+            <div className="ending-animation__gift-icon">🎁</div>
+            <motion.div
+              className="ending-animation__gift-glow"
+              animate={{
+                boxShadow: [
+                  '0 0 20px rgba(255, 215, 0, 0.5)',
+                  '0 0 40px rgba(255, 215, 0, 0.8)',
+                  '0 0 20px rgba(255, 215, 0, 0.5)',
+                ],
+              }}
+              transition={{ duration: 2, repeat: Infinity }}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <motion.div
         className="ending-animation__message"

@@ -106,9 +106,21 @@ export async function POST(request: NextRequest) {
       
       // 檢查當前路徑是否正確
       const currentPath = getDialoguePath(conversationState)
-      const isPathCorrect = validateDialoguePath(currentPath, correctPath)
+      // 路徑應該包含當前節點，所以需要加上當前節點
+      const fullPath = currentPath.length > 0 ? [...currentPath, currentNode] : [currentNode]
+      const isPathCorrect = validateDialoguePath(fullPath, correctPath)
+      
+      // 除錯：記錄路徑資訊
+      console.log('終點節點路徑檢查:', {
+        currentPath,
+        fullPath,
+        correctPath,
+        isPathCorrect,
+        currentNode,
+      })
       
       // 如果路徑正確且當前節點有 reward，嘗試解鎖道具
+      // 重要：只有路徑完全正確時才能獲得道具
       if (isPathCorrect && currentDialogue.reward) {
         // 檢查任務是否已完成
         if (gameProgress.currentTask < 2) {
@@ -158,11 +170,17 @@ export async function POST(request: NextRequest) {
       })
     }
 
+    // 驗證選項是否有效
     const validOption = currentDialogue.options.find(
       (opt: any) => opt.next === selectedOption
     )
 
     if (!validOption) {
+      console.error('無效的選項:', {
+        currentNode,
+        selectedOption,
+        availableOptions: currentDialogue.options.map((opt: any) => opt.next),
+      })
       return NextResponse.json(
         { error: '選擇的對話選項無效' },
         { status: 400 }
@@ -177,21 +195,41 @@ export async function POST(request: NextRequest) {
     )
 
     if (!nextNode) {
+      console.error('下一個對話節點不存在:', {
+        currentNode,
+        selectedOption,
+        dialogueTreeKeys: Object.keys(dialogueTree),
+      })
       return NextResponse.json(
         { error: '下一個對話節點不存在' },
         { status: 400 }
       )
     }
 
+    // 除錯：記錄下一個節點資訊
+    console.log('下一個對話節點:', {
+      currentNode,
+      selectedOption,
+      nextNodeText: nextNode.text,
+      nextNodeHasOptions: !!nextNode.options,
+      nextNodeOptionsCount: nextNode.options?.length || 0,
+      nextNodeHasReward: !!nextNode.reward,
+      nextNodeId: selectedOption,
+    })
+
     // 更新對話路徑
-    // 如果 currentPath 是空的，表示是第一次對話，應該包含當前節點
+    // 路徑應該記錄完整的對話節點序列（從 start 開始）
+    // 重要：路徑應該記錄所有經過的節點，包括 start 節點
     let newPath: string[]
     if (currentPath.length === 0) {
-      // 第一次對話，路徑應該包含當前節點和下一個節點
-      newPath = [currentNode, selectedOption]
+      // 第一次對話，路徑應該包含當前節點（start）和下一個節點
+      // 確保路徑從 'start' 開始
+      newPath = currentNode === 'start' ? [currentNode, selectedOption] : ['start', currentNode, selectedOption]
     } else {
-      // 後續對話，只加入下一個節點
-      newPath = [...currentPath, selectedOption]
+      // 後續對話，確保路徑從 'start' 開始，然後加入下一個節點
+      // 如果 currentPath 沒有 'start'，先加入 'start'
+      const pathWithStart = currentPath[0] === 'start' ? currentPath : ['start', ...currentPath]
+      newPath = [...pathWithStart, selectedOption]
     }
     
     const newConversationState = {
@@ -199,39 +237,30 @@ export async function POST(request: NextRequest) {
       path: newPath,
     }
 
-    // 檢查是否完成正確對話路徑
-    const isPathCorrect = validateDialoguePath(newPath, correctPath)
+    // 除錯：記錄路徑資訊
+    console.log('對話路徑更新:', {
+      newPath,
+      correctPath,
+      nextNodeHasReward: !!nextNode.reward,
+      currentNode,
+      selectedOption,
+      nextNodeId: selectedOption,
+    })
+    
     let taskCompleted = false
     let itemUnlocked = null
 
-    // 如果完成正確路徑，標記任務完成並解鎖道具
-    if (isPathCorrect && nextNode.reward) {
-      taskCompleted = true
-
-      // 更新 GameProgress：任務一完成（currentTask = 2）
+    // 重要：只有在到達終點節點（沒有選項的節點）時才檢查路徑並解鎖道具
+    // 如果下一個節點有 reward，先更新對話狀態，稍後在終點節點檢查時再驗證路徑
+    if (nextNode.reward) {
+      // 下一個節點是終點節點（success），先更新對話狀態
+      // 路徑驗證會在終點節點處理時進行
       await prisma.gameProgress.update({
         where: { id: gameProgressId },
         data: {
-          currentTask: 2,
           conversationState: newConversationState,
         },
       })
-
-      // 查詢對應的道具（itemNumber = 1）
-      const item = await prisma.item.findFirst({
-        where: {
-          gameId: gameProgress.gameId,
-          itemNumber: 1,
-        },
-      })
-
-      if (item) {
-        itemUnlocked = {
-          id: item.id,
-          itemName: item.itemName,
-          itemNumber: item.itemNumber,
-        }
-      }
     } else {
       // 只更新對話狀態
       await prisma.gameProgress.update({
@@ -262,9 +291,38 @@ export async function POST(request: NextRequest) {
     // 如果下一個節點沒有選項（對話結束），標記對話已完成
     if (!nextNode.options || nextNode.options.length === 0) {
       response.dialogueEnded = true
-      // 如果路徑正確但沒有解鎖道具（可能是因為 reward 欄位問題），仍然嘗試解鎖
-      if (isPathCorrect && !itemUnlocked && nextNode.reward) {
-        // 再次嘗試解鎖道具
+      
+      // 重要：只有在到達終點節點時才檢查路徑並解鎖道具
+      // 路徑應該包含從 start 到終點節點的完整路徑（包括終點節點本身）
+      // 確保路徑從 'start' 開始
+      const pathWithStart = newPath[0] === 'start' ? newPath : ['start', ...newPath]
+      // 加入終點節點（selectedOption 就是終點節點）
+      const fullPath = [...pathWithStart]
+      
+      const isPathCorrect = validateDialoguePath(fullPath, correctPath)
+      
+      // 除錯：記錄終點節點路徑檢查
+      console.log('終點節點路徑檢查:', {
+        newPath,
+        pathWithStart,
+        fullPath,
+        correctPath,
+        isPathCorrect,
+        nextNodeHasReward: !!nextNode.reward,
+        pathLength: fullPath.length,
+        correctPathLength: correctPath.length,
+        pathMatches: fullPath.length === correctPath.length && fullPath.every((node, index) => node === correctPath[index]),
+      })
+      
+      // 雙重驗證：確保路徑完全匹配正確路徑
+      // 路徑長度必須完全一致，且每個節點都必須匹配
+      const pathMatches = fullPath.length === correctPath.length &&
+                          fullPath.every((node, index) => node === correctPath[index])
+      
+      // 只有路徑完全正確且終點節點有 reward 時才解鎖道具
+      if (pathMatches && nextNode.reward) {
+        console.log('路徑驗證通過，解鎖道具')
+        // 查詢對應的道具
         const item = await prisma.item.findFirst({
           where: {
             gameId: gameProgress.gameId,
@@ -287,6 +345,13 @@ export async function POST(request: NextRequest) {
             },
           })
         }
+      } else {
+        console.log('路徑驗證失敗，不解鎖道具', {
+          pathMatches,
+          hasReward: !!nextNode.reward,
+          fullPath,
+          correctPath,
+        })
       }
     }
 

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import DialogueSystem from '@/components/DialogueSystem'
 import SceneSearch from '@/components/SceneSearch'
+import BreakfastTask from '@/components/BreakfastTask'
 import ItemBar from '@/components/ItemBar'
 import PuzzleInterface from '@/components/PuzzleInterface'
 import LockerVerification from '@/components/LockerVerification'
@@ -83,7 +84,11 @@ export default function DemoGamePage() {
   useEffect(() => {
     const handleGiftOpened = () => {
       setPhase('content')
-      setTimeout(() => setPhase('letter'), 1500)
+      setTimeout(() => {
+        setPhase('letter')
+        // 觸發遊戲開始事件，通知禮物盒消失
+        window.dispatchEvent(new CustomEvent('game-started'))
+      }, 1500)
     }
 
     window.addEventListener('gift-opened', handleGiftOpened)
@@ -99,10 +104,13 @@ export default function DemoGamePage() {
   const handleLocationSelect = (location: string) => {
     if (!gameInfo || !gameProgress) return
 
-    // 找到對應的任務
-    const task = gameInfo.tasks.find(
-      (t) => t.location === location && t.taskNumber === currentTask
+    // 找到對應地點的所有任務，選擇已解鎖且未完成的任務
+    const availableTasks = gameInfo.tasks.filter(
+      (t) => t.location === location && t.taskNumber <= currentTask
     )
+
+    // 選擇第一個可用的任務（通常是當前應該進行的任務）
+    const task = availableTasks.find((t) => t.taskNumber === currentTask) || availableTasks[0]
 
     if (task) {
       setSelectedTask({
@@ -126,48 +134,110 @@ export default function DemoGamePage() {
 
   const handleDialogueComplete = useCallback(
     async (itemUnlocked?: { id: string; itemName: string; itemNumber: number }) => {
-      // 更新遊戲進度
-      if (gameProgress) {
-        const updated = await getGameProgress(gameInfo!.id, gameProgress.playerSessionId)
-        if (updated) {
-          setGameProgress(updated)
-          setCurrentTask(updated.currentTask)
-        }
-      }
-
-      // 如果獲得道具，自動收集
-      if (itemUnlocked) {
+      // 如果獲得道具，先收集道具（必須成功才能繼續）
+      if (itemUnlocked && gameProgress) {
         try {
-          await fetch('/api/items/collect', {
+          const collectResponse = await fetch('/api/items/collect', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              gameProgressId: gameProgress!.id,
+              gameProgressId: gameProgress.id,
               itemId: itemUnlocked.id,
             }),
           })
+          
+          if (!collectResponse.ok) {
+            const errorData = await collectResponse.json()
+            console.error('道具收集失敗:', errorData)
+            setError(errorData.error || '道具收集失敗')
+            // 道具收集失敗，不繼續遊戲流程
+            return
+          }
+
+          // 道具收集成功，觸發 ItemBar 更新
+          // 通過自定義事件通知 ItemBar 立即更新
+          window.dispatchEvent(new CustomEvent('item-collected', { 
+            detail: { itemId: itemUnlocked.id } 
+          }))
+          console.log('道具收集成功:', itemUnlocked.itemName)
         } catch (err) {
           console.error('道具收集失敗:', err)
+          setError(err instanceof Error ? err.message : '道具收集失敗')
+          // 道具收集失敗，不繼續遊戲流程
+          return
         }
       }
 
-      // 返回地圖
+      // 更新遊戲進度（在道具收集後）
+      if (gameProgress && gameInfo) {
+        try {
+          const updated = await getGameProgress(gameInfo.id, gameProgress.playerSessionId)
+          if (updated) {
+            setGameProgress(updated)
+            setCurrentTask(updated.currentTask)
+            console.log('遊戲進度已更新，currentTask:', updated.currentTask)
+            
+            // 檢查任務解鎖狀態
+            const unlockedTasks = gameInfo.tasks.filter(t => t.taskNumber <= updated.currentTask)
+            console.log('已解鎖的任務:', unlockedTasks.map(t => `${t.taskNumber}: ${t.taskName} (${t.location})`))
+            console.log('可選擇的地點:', gameInfo.locations.filter(loc => {
+              const task = gameInfo.tasks.find(t => t.location === loc)
+              return task ? task.taskNumber <= updated.currentTask : false
+            }))
+          }
+        } catch (err) {
+          console.error('更新遊戲進度失敗:', err)
+          setError(err instanceof Error ? err.message : '更新遊戲進度失敗')
+          // 更新失敗，不繼續遊戲流程
+          return
+        }
+      }
+
+      // 返回地圖（只有在道具收集和進度更新都成功後）
       setTimeout(() => {
         setPhase('map')
         setSelectedTask(null)
-      }, 2000)
+      }, itemUnlocked ? 1500 : 500) // 如果有道具，稍微延遲讓用戶看到訊息
     },
     [gameInfo, gameProgress]
   )
 
   const handleSearchSuccess = useCallback(
     async (itemUnlocked?: { id: string; itemName: string; itemNumber: number }) => {
-      // 更新遊戲進度
-      if (gameProgress) {
-        const updated = await getGameProgress(gameInfo!.id, gameProgress.playerSessionId)
-        if (updated) {
-          setGameProgress(updated)
-          setCurrentTask(updated.currentTask)
+      // 如果獲得道具，先收集道具
+      if (itemUnlocked && gameProgress) {
+        try {
+          const collectResponse = await fetch('/api/items/collect', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              gameProgressId: gameProgress.id,
+              itemId: itemUnlocked.id,
+            }),
+          })
+          
+          if (!collectResponse.ok) {
+            const errorData = await collectResponse.json()
+            console.error('道具收集失敗:', errorData)
+            setError(errorData.error || '道具收集失敗')
+          }
+        } catch (err) {
+          console.error('道具收集失敗:', err)
+          setError(err instanceof Error ? err.message : '道具收集失敗')
+        }
+      }
+
+      // 更新遊戲進度（在道具收集後）
+      if (gameProgress && gameInfo) {
+        try {
+          const updated = await getGameProgress(gameInfo.id, gameProgress.playerSessionId)
+          if (updated) {
+            setGameProgress(updated)
+            setCurrentTask(updated.currentTask)
+          }
+        } catch (err) {
+          console.error('更新遊戲進度失敗:', err)
+          setError(err instanceof Error ? err.message : '更新遊戲進度失敗')
         }
       }
 
@@ -175,7 +245,7 @@ export default function DemoGamePage() {
       setTimeout(() => {
         setPhase('map')
         setSelectedTask(null)
-      }, 2000)
+      }, itemUnlocked ? 2000 : 500)
     },
     [gameInfo, gameProgress]
   )
@@ -210,6 +280,7 @@ export default function DemoGamePage() {
         }
       } catch (err) {
         console.error('檢查道具失敗:', err)
+        // 不顯示錯誤，因為這只是檢查功能
       }
     }
 
@@ -374,13 +445,26 @@ export default function DemoGamePage() {
         )}
 
         {phase === 'scene' && selectedTask && gameProgress && gameInfo && (
-          <SceneSearch
-            gameProgressId={gameProgress.id}
-            location={selectedTask.location}
-            sceneImageUrl={gameInfo.sceneImageUrl}
-            onSearchSuccess={handleSearchSuccess}
-            onClose={() => setPhase('map')}
-          />
+          <>
+            {selectedTask.taskType === 'item' && selectedTask.taskNumber === 3 ? (
+              <BreakfastTask
+                gameProgressId={gameProgress.id}
+                location={selectedTask.location}
+                sceneImageUrl={gameInfo.sceneImageUrl}
+                task3State={(gameProgress.conversationState as any)?.task3State || 'not_started'}
+                onTaskComplete={handleSearchSuccess}
+                onClose={() => setPhase('map')}
+              />
+            ) : (
+              <SceneSearch
+                gameProgressId={gameProgress.id}
+                location={selectedTask.location}
+                sceneImageUrl={gameInfo.sceneImageUrl}
+                onSearchSuccess={handleSearchSuccess}
+                onClose={() => setPhase('map')}
+              />
+            )}
+          </>
         )}
 
         {phase === 'puzzle' && gameProgress && (

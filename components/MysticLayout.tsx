@@ -11,7 +11,7 @@ type MysticLayoutProps = {
   children: ReactNode
 }
 
-type GiftPhase = 'idle' | 'opening' | 'opened'
+type GiftPhase = 'idle' | 'opening' | 'opened' | 'hidden'
 
 export default function MysticLayout({ children }: MysticLayoutProps) {
   const { data: session } = useSession()
@@ -61,17 +61,55 @@ export default function MysticLayout({ children }: MysticLayoutProps) {
     }
   }
 
+  // 監聽遊戲開始事件，隱藏禮物盒
+  useEffect(() => {
+    const handleGameStarted = () => {
+      // 遊戲開始後，隱藏禮物盒（使用函數式更新，確保狀態正確）
+      setGiftPhase((prev) => {
+        // 只有在 opened 或 opening 狀態時才隱藏，避免在 idle 狀態時隱藏
+        if (prev === 'opened' || prev === 'opening') {
+          return 'hidden'
+        }
+        // 如果已經是 hidden，保持 hidden
+        if (prev === 'hidden') {
+          return prev
+        }
+        // 其他情況保持不變
+        return prev
+      })
+    }
+
+    window.addEventListener('game-started', handleGameStarted)
+    return () => {
+      window.removeEventListener('game-started', handleGameStarted)
+    }
+  }, []) // 不需要依賴項，只需要監聽一次
+
   // 當路徑改變時重置禮物盒狀態
   useEffect(() => {
     // 只有在離開首頁和 demo-game 頁面時才重置
     if (pathname !== '/' && pathname !== '/demo-game') {
       setGiftPhase('idle')
+      return
     }
-    // 如果進入 demo-game 頁面，重置為 idle（讓用戶可以點擊）
-    if (pathname === '/demo-game' && giftPhase !== 'idle') {
-      setGiftPhase('idle')
+    // 如果進入 demo-game 頁面，只有在禮物盒不是 idle 狀態時才重置為 idle
+    // 但如果已經隱藏（hidden），保持隱藏狀態，避免閃爍
+    if (pathname === '/demo-game') {
+      // 使用函數式更新，避免依賴 giftPhase
+      setGiftPhase((prev) => {
+        // 如果已經隱藏，保持隱藏狀態（避免閃爍）
+        if (prev === 'hidden') {
+          return prev
+        }
+        // 如果正在打開或已打開，也保持狀態（讓動畫完成）
+        if (prev === 'opening' || prev === 'opened') {
+          return prev
+        }
+        // 其他情況（idle）保持不變，或重置為 idle
+        return 'idle'
+      })
     }
-  }, [pathname, giftPhase])
+  }, [pathname]) // 只依賴 pathname，避免循環重置
 
   return (
     <div className="mystic-shell">
@@ -135,7 +173,7 @@ export default function MysticLayout({ children }: MysticLayoutProps) {
       </header>
 
       <main className="mystic-main">
-        {showGiftBox && (
+        {showGiftBox && giftPhase !== 'opened' && giftPhase !== 'hidden' && (
           <section
             className="mystic-stage"
             onClick={(isHomePage && !user) || (isDemoGamePage && giftPhase === 'idle') ? handleGiftClick : undefined}
