@@ -1,5 +1,6 @@
 import NextAuth from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
+import Google from 'next-auth/providers/google'
 import { prisma } from '@/lib/prisma'
 import * as bcrypt from 'bcryptjs'
 
@@ -28,7 +29,11 @@ const authConfig = {
           return null
         }
 
-        // 驗證密碼
+        // 驗證密碼（如果使用者有設定密碼）
+        if (!user.password) {
+          return null // 使用 Google 登入的使用者沒有密碼
+        }
+
         const isPasswordValid = await bcrypt.compare(password, user.password)
 
         if (!isPasswordValid) {
@@ -43,6 +48,10 @@ const authConfig = {
         }
       },
     }),
+    Google({
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    }),
   ],
   session: {
     strategy: 'jwt' as const,
@@ -53,12 +62,52 @@ const authConfig = {
   },
   callbacks: {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    async jwt({ token, user }: { token: any; user?: any }) {
+    async signIn({ user, account }: { user: any; account?: any }) {
+      // 如果是 Google OAuth 登入
+      if (account?.provider === 'google') {
+        try {
+          // 檢查使用者是否已存在
+          const existingUser = await prisma.user.findUnique({
+            where: { email: user.email! },
+          })
+
+          // 如果使用者不存在，建立新使用者
+          if (!existingUser) {
+            await prisma.user.create({
+              data: {
+                email: user.email!,
+                name: user.name || null,
+                password: '', // Google 登入不需要密碼，暫時使用空字串
+              },
+            })
+          }
+        } catch (error) {
+          console.error('Google 登入錯誤:', error)
+          return false
+        }
+      }
+      return true
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    async jwt({ token, user, account }: { token: any; user?: any; account?: any }) {
       // 第一次登入時，將使用者資訊加入 token
       if (user) {
-        token.id = user.id
-        token.email = user.email
-        token.name = user.name
+        // 如果是 OAuth 登入，需要從資料庫取得使用者 ID
+        if (account?.provider === 'google') {
+          const dbUser = await prisma.user.findUnique({
+            where: { email: user.email! },
+          })
+          if (dbUser) {
+            token.id = dbUser.id
+            token.email = dbUser.email
+            token.name = dbUser.name
+          }
+        } else {
+          // Credentials 登入
+          token.id = user.id
+          token.email = user.email
+          token.name = user.name
+        }
       }
       return token
     },

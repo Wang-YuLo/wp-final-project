@@ -10,7 +10,7 @@ datasource db {
 model User {
   id        String   @id @default(uuid())
   email     String   @unique
-  password  String
+  password  String?  // 改為可選，因為 Google 登入不需要密碼
   name      String?
   createdAt DateTime @default(now())
   games     Game[]

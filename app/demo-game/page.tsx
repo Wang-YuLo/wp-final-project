@@ -1,19 +1,83 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import DialogueSystem from '@/components/DialogueSystem'
+import SceneSearch from '@/components/SceneSearch'
+import ItemBar from '@/components/ItemBar'
+import PuzzleInterface from '@/components/PuzzleInterface'
+import LockerVerification from '@/components/LockerVerification'
+import EndingAnimation from '@/components/EndingAnimation'
+import {
+  getGameInfo,
+  initGameProgress,
+  getGameProgress,
+  generatePlayerSessionId,
+  type GameInfo,
+  type GameProgress,
+} from '@/lib/game-api'
 
-type GamePhase = 'idle' | 'content' | 'letter' | 'map'
+const DEMO_GAME_SLUG = 'demo-game-2024'
+
+type GamePhase =
+  | 'idle'
+  | 'content'
+  | 'letter'
+  | 'map'
+  | 'scene'
+  | 'dialogue'
+  | 'puzzle'
+  | 'final'
+  | 'ending'
 
 export default function DemoGamePage() {
   const [phase, setPhase] = useState<GamePhase>('idle')
-  const [selectedLocation, setSelectedLocation] = useState<string | null>(null)
+  const [gameInfo, setGameInfo] = useState<GameInfo | null>(null)
+  const [gameProgress, setGameProgress] = useState<GameProgress | null>(null)
+  const [currentLocation, setCurrentLocation] = useState<string | null>(null)
+  const [currentTask, setCurrentTask] = useState<number>(1)
+  const [selectedTask, setSelectedTask] = useState<{
+    taskNumber: number
+    taskType: string
+    npcId: string | null
+    location: string
+  } | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
-  const locations = [
-    { id: 'school', name: '學校', unlocked: true },
-    { id: 'breakfast', name: '早餐店', unlocked: true },
-    { id: 'mrt', name: '捷運站', unlocked: false },
-  ]
+  // 初始化遊戲
+  useEffect(() => {
+    async function initGame() {
+      try {
+        setLoading(true)
+        // 取得遊戲資訊
+        const info = await getGameInfo(DEMO_GAME_SLUG)
+        setGameInfo(info)
+
+        // 產生或取得玩家 Session ID
+        let sessionId = localStorage.getItem('playerSessionId')
+        if (!sessionId) {
+          sessionId = generatePlayerSessionId()
+          localStorage.setItem('playerSessionId', sessionId)
+        }
+
+        // 取得或初始化遊戲進度
+        let progress = await getGameProgress(info.id, sessionId)
+        if (!progress) {
+          progress = await initGameProgress(info.id, sessionId)
+        }
+        setGameProgress(progress)
+        setCurrentTask(progress.currentTask)
+      } catch (err) {
+        setError(err instanceof Error ? err.message : '初始化遊戲失敗')
+        console.error('初始化遊戲錯誤:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    initGame()
+  }, [])
 
   // 監聽禮物盒打開事件
   useEffect(() => {
@@ -32,22 +96,161 @@ export default function DemoGamePage() {
     setPhase('map')
   }
 
-  const handleLocationSelect = (locationId: string) => {
-    const location = locations.find((loc) => loc.id === locationId)
-    if (location && location.unlocked) {
-      setSelectedLocation(locationId)
-      // TODO: 導航到對應場景
-      console.log('選擇地點:', locationId)
+  const handleLocationSelect = (location: string) => {
+    if (!gameInfo || !gameProgress) return
+
+    // 找到對應的任務
+    const task = gameInfo.tasks.find(
+      (t) => t.location === location && t.taskNumber === currentTask
+    )
+
+    if (task) {
+      setSelectedTask({
+        taskNumber: task.taskNumber,
+        taskType: task.taskType,
+        npcId: task.npcId,
+        location: task.location,
+      })
+      setCurrentLocation(location)
+
+      // 根據任務類型進入對應階段
+      if (task.taskType === 'dialogue' && task.npcId) {
+        setPhase('dialogue')
+      } else if (task.taskType === 'search') {
+        setPhase('scene')
+      } else if (task.taskType === 'item') {
+        setPhase('scene')
+      }
     }
   }
+
+  const handleDialogueComplete = useCallback(
+    async (itemUnlocked?: { id: string; itemName: string; itemNumber: number }) => {
+      // 更新遊戲進度
+      if (gameProgress) {
+        const updated = await getGameProgress(gameInfo!.id, gameProgress.playerSessionId)
+        if (updated) {
+          setGameProgress(updated)
+          setCurrentTask(updated.currentTask)
+        }
+      }
+
+      // 如果獲得道具，自動收集
+      if (itemUnlocked) {
+        try {
+          await fetch('/api/items/collect', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              gameProgressId: gameProgress!.id,
+              itemId: itemUnlocked.id,
+            }),
+          })
+        } catch (err) {
+          console.error('道具收集失敗:', err)
+        }
+      }
+
+      // 返回地圖
+      setTimeout(() => {
+        setPhase('map')
+        setSelectedTask(null)
+      }, 2000)
+    },
+    [gameInfo, gameProgress]
+  )
+
+  const handleSearchSuccess = useCallback(
+    async (itemUnlocked?: { id: string; itemName: string; itemNumber: number }) => {
+      // 更新遊戲進度
+      if (gameProgress) {
+        const updated = await getGameProgress(gameInfo!.id, gameProgress.playerSessionId)
+        if (updated) {
+          setGameProgress(updated)
+          setCurrentTask(updated.currentTask)
+        }
+      }
+
+      // 返回地圖
+      setTimeout(() => {
+        setPhase('map')
+        setSelectedTask(null)
+      }, 2000)
+    },
+    [gameInfo, gameProgress]
+  )
+
+  const handlePuzzleSolved = useCallback(() => {
+    // 進入最終驗證階段
+    setTimeout(() => {
+      setPhase('final')
+    }, 2000)
+  }, [])
+
+  const handleFinalSuccess = useCallback((endingMessage: string) => {
+    // 進入結語動畫
+    setTimeout(() => {
+      setPhase('ending')
+    }, 2000)
+  }, [])
+
+  // 檢查是否可以進入解謎階段
+  useEffect(() => {
+    async function checkPuzzleAccess() {
+      if (!gameProgress || currentTask < 4) return
+
+      try {
+        const response = await fetch(`/api/items?gameProgressId=${gameProgress.id}`)
+        if (response.ok) {
+          const items = await response.json()
+          if (items.length >= 3 && phase === 'map') {
+            // 三個道具都收集完成，可以進入解謎階段
+            setPhase('puzzle')
+          }
+        }
+      } catch (err) {
+        console.error('檢查道具失敗:', err)
+      }
+    }
+
+    checkPuzzleAccess()
+  }, [gameProgress, currentTask, phase])
 
   // 如果還在等待禮物盒打開，不顯示內容
   if (phase === 'idle') {
     return null
   }
 
+  if (loading) {
+    return (
+      <div className="demo-game">
+        <div className="demo-game__loading">
+          <div className="demo-game__spinner" />
+          <p>載入遊戲中...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="demo-game">
+        <div className="demo-game__error">
+          <p>{error}</p>
+          <button onClick={() => window.location.reload()}>重新載入</button>
+        </div>
+      </div>
+    )
+  }
+
+
   return (
     <div className="demo-game">
+      {/* 道具欄（始終顯示，除了特定階段） */}
+      {gameProgress && phase !== 'ending' && (
+        <ItemBar gameProgressId={gameProgress.id} />
+      )}
+
       <AnimatePresence mode="wait">
         {phase === 'content' && (
           <motion.div
@@ -95,8 +298,14 @@ export default function DemoGamePage() {
               transition={{ duration: 0.8, ease: 'easeOut' }}
             >
               <h2>神秘信件</h2>
-              <p>禮物藏在回憶的夾縫中...</p>
-              <p>回到那些曾經的時光，尋找屬於你的答案。</p>
+              {gameInfo?.openingStory ? (
+                <p>{gameInfo.openingStory}</p>
+              ) : (
+                <>
+                  <p>禮物藏在回憶的夾縫中...</p>
+                  <p>回到那些曾經的時光，尋找屬於你的答案。</p>
+                </>
+              )}
             </motion.div>
             <motion.button
               className="form__submit"
@@ -112,7 +321,7 @@ export default function DemoGamePage() {
           </motion.div>
         )}
 
-        {phase === 'map' && (
+        {phase === 'map' && gameInfo && (
           <motion.div
             key="map"
             initial={{ opacity: 0 }}
@@ -121,31 +330,83 @@ export default function DemoGamePage() {
           >
             <h2 className="demo-game__map-title">選擇地點</h2>
             <div className="demo-game__map-locations">
-              {locations.map((location) => (
-                <motion.button
-                  key={location.id}
-                  className={`demo-game__location-card ${
-                    !location.unlocked ? 'demo-game__location-card--locked' : ''
-                  } ${selectedLocation === location.id ? 'demo-game__location-card--selected' : ''}`}
-                  onClick={() => handleLocationSelect(location.id)}
-                  disabled={!location.unlocked}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: location.id === 'school' ? 0.1 : location.id === 'breakfast' ? 0.2 : 0.3 }}
-                  whileHover={location.unlocked ? { scale: 1.05 } : {}}
-                  whileTap={location.unlocked ? { scale: 0.95 } : {}}
-                >
-                  <div className="demo-game__location-icon">
-                    {location.id === 'school' && '🏫'}
-                    {location.id === 'breakfast' && '🥐'}
-                    {location.id === 'mrt' && '🚇'}
-                  </div>
-                  <h3>{location.name}</h3>
-                  {!location.unlocked && <p className="demo-game__location-lock">尚未解鎖</p>}
-                </motion.button>
-              ))}
+              {gameInfo.locations.map((location, index) => {
+                // 檢查地點是否解鎖（根據 currentTask）
+                const task = gameInfo.tasks.find((t) => t.location === location)
+                const isUnlocked = task ? task.taskNumber <= currentTask : false
+
+                return (
+                  <motion.button
+                    key={location}
+                    className={`demo-game__location-card ${
+                      !isUnlocked ? 'demo-game__location-card--locked' : ''
+                    }`}
+                    onClick={() => handleLocationSelect(location)}
+                    disabled={!isUnlocked}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    whileHover={isUnlocked ? { scale: 1.05 } : {}}
+                    whileTap={isUnlocked ? { scale: 0.95 } : {}}
+                  >
+                    <div className="demo-game__location-icon">
+                      {location === '學校' && '🏫'}
+                      {location === '早餐店' && '🥐'}
+                      {location === '捷運站' && '🚇'}
+                    </div>
+                    <h3>{location}</h3>
+                    {!isUnlocked && <p className="demo-game__location-lock">尚未解鎖</p>}
+                  </motion.button>
+                )
+              })}
             </div>
           </motion.div>
+        )}
+
+        {phase === 'dialogue' && selectedTask && selectedTask.npcId && gameProgress && (
+          <DialogueSystem
+            npcId={selectedTask.npcId}
+            npcName={selectedTask.npcId ? '老師' : 'NPC'}
+            gameProgressId={gameProgress.id}
+            onDialogueComplete={handleDialogueComplete}
+            onClose={() => setPhase('map')}
+          />
+        )}
+
+        {phase === 'scene' && selectedTask && gameProgress && gameInfo && (
+          <SceneSearch
+            gameProgressId={gameProgress.id}
+            location={selectedTask.location}
+            sceneImageUrl={gameInfo.sceneImageUrl}
+            onSearchSuccess={handleSearchSuccess}
+            onClose={() => setPhase('map')}
+          />
+        )}
+
+        {phase === 'puzzle' && gameProgress && (
+          <PuzzleInterface
+            gameProgressId={gameProgress.id}
+            onPuzzleSolved={handlePuzzleSolved}
+            onClose={() => setPhase('map')}
+          />
+        )}
+
+        {phase === 'final' && gameProgress && (
+          <LockerVerification
+            gameProgressId={gameProgress.id}
+            onSuccess={handleFinalSuccess}
+            onClose={() => setPhase('map')}
+          />
+        )}
+
+        {phase === 'ending' && gameInfo && (
+          <EndingAnimation
+            endingMessage={gameInfo.endingMessage}
+            onRestart={() => {
+              localStorage.removeItem('playerSessionId')
+              window.location.reload()
+            }}
+          />
         )}
       </AnimatePresence>
     </div>
