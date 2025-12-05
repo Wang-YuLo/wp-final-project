@@ -81,6 +81,12 @@ async function main() {
         easy: '檢查教室的角落',
         medium: '尋找與「回憶」相關的物品',
         hard: '注意牆上的照片或紀念品',
+        searchArea: {
+          x: 300,
+          y: 200,
+          width: 100,
+          height: 100,
+        },
       },
       answer: '照片',
       taskType: 'search',
