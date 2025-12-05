@@ -7,21 +7,23 @@ import { prisma } from '@/lib/prisma'
  */
 export async function GET(
   request: NextRequest,
-  { params }: { params: { slug: string } }
+  { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
-    const { slug } = params
+    const { slug } = await params
 
     // 查詢 Game
     const game = await prisma.game.findUnique({
       where: { slug },
       include: {
         tasks: {
-          select: {
-            taskNumber: true,
-            taskName: true,
-            location: true,
-            taskType: true,
+          include: {
+            npc: {
+              select: {
+                id: true,
+                npcName: true,
+              },
+            },
           },
           orderBy: {
             taskNumber: 'asc',
@@ -42,6 +44,17 @@ export async function GET(
       new Set(game.tasks.map((task) => task.location))
     )
 
+    // 整理任務資料（包含 NPC 資訊和 hints）
+    const tasks = game.tasks.map((task) => ({
+      taskNumber: task.taskNumber,
+      taskName: task.taskName,
+      location: task.location,
+      taskType: task.taskType,
+      npcId: task.npc?.id || null,
+      npcName: task.npc?.npcName || null,
+      hints: task.hints,
+    }))
+
     // 回傳遊戲資訊和地點列表
     return NextResponse.json({
       id: game.id,
@@ -51,7 +64,7 @@ export async function GET(
       endingMessage: game.endingMessage,
       sceneImageUrl: game.sceneImageUrl,
       locations,
-      tasks: game.tasks,
+      tasks,
     })
   } catch (error) {
     console.error('取得遊戲資訊錯誤:', error)
