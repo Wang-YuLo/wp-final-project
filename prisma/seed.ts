@@ -119,6 +119,32 @@ async function main() {
   })
   console.log('✓ 建立任務三:', task3.taskName)
 
+  // 建立任務四（最終階段 - 捷運站）
+  const task4 = await prisma.task.upsert({
+    where: {
+      gameId_taskNumber: {
+        gameId: demoGame.id,
+        taskNumber: 4,
+      },
+    },
+    update: {},
+    create: {
+      gameId: demoGame.id,
+      taskNumber: 4,
+      taskName: '前往捷運站',
+      location: '捷運站',
+      description: '前往捷運站，在置物櫃輸入解出的密碼，開啟置物櫃獲得最終禮物。',
+      hints: {
+        easy: '解謎完成後前往捷運站',
+        medium: '在置物櫃輸入解出的密碼',
+        hard: '密碼是從題目卡和提示卡中解出的',
+      },
+      answer: '密碼',
+      taskType: 'final',
+    },
+  })
+  console.log('✓ 建立任務四:', task4.taskName)
+
   // 4. 建立 NPC（對應任務一）
   const npc = await prisma.nPC.upsert({
     where: { taskId: task1.id },
@@ -132,12 +158,12 @@ async function main() {
           text: '好久不見！你最近過得怎麼樣？看到你回來學校真是太好了。',
           options: [
             {
-              text: '我過得很好，謝謝老師關心',
-              next: 'greeting',
-            },
-            {
               text: '我想聊聊過去在學校的時光',
               next: 'memory',
+            },
+            {
+              text: '我過得很好，謝謝老師關心',
+              next: 'greeting',
             },
             {
               text: '老師還記得我們以前的事嗎？',

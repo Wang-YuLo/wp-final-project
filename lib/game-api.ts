@@ -130,7 +130,7 @@ export interface DialogueResponse {
     text: string
     options?: Array<{ text: string; next: string }>
   }
-  dialogueOptions: Array<{ text: string; next: string }>
+  dialogueEnded?: boolean
   taskCompleted?: boolean
   itemUnlocked?: {
     id: string

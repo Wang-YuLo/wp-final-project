@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
         playerSessionId,
         currentTask: 1,
         collectedItems: [] as string[], // JSON 欄位，儲存為陣列
-        conversationState: { currentNode: 'start', path: [] }, // 初始化對話狀態
+        conversationState: { currentNode: 'start', path: ['start'] }, // 初始化對話狀態，路徑從 start 開始
         puzzleSolved: false,
         finalPasswordEntered: false,
       },

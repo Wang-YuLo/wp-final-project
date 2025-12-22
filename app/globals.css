@@ -2080,6 +2080,56 @@ button:focus-visible {
   background: rgba(220, 38, 38, 0.3);
 }
 
+.demo-game__error-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.demo-game__error-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(5, 4, 15, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.demo-game__opening {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 2rem;
+}
+
+.demo-game__opening-text {
+  font-size: 1.5rem;
+  color: rgba(244, 243, 255, 0.8);
+  text-align: center;
+}
+
+.demo-game__package-icon {
+  font-size: 8rem;
+  filter: drop-shadow(0 10px 30px rgba(143, 118, 255, 0.4));
+}
+
+.demo-game__package-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 2rem;
+  padding: 2rem;
+}
+
 @keyframes spin {
   to { transform: rotate(360deg); }
 }

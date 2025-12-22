@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { z } from 'zod'
 
+// 驗證 Schema
 const npcInitialSchema = z.object({
   npcId: z.string().uuid('npcId 格式不正確'),
 })
@@ -9,14 +10,17 @@ const npcInitialSchema = z.object({
 /**
  * POST /api/npc/initial
  * 取得 NPC 的初始對話
+ * 
+ * 根據專案說明：
+ * - 對話為分支式敘舊對話系統
+ * - 從 start 節點開始對話
  */
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const validatedData = npcInitialSchema.parse(body)
-    const { npcId } = validatedData
+    const { npcId } = npcInitialSchema.parse(body)
 
-    // 查詢 NPC 資料
+    // 查詢 NPC
     const npc = await prisma.nPC.findUnique({
       where: { id: npcId },
     })
@@ -25,7 +29,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'NPC 不存在' }, { status: 404 })
     }
 
-    const dialogueTree = npc.dialogueTree as any
+    // 取得對話樹
+    const dialogueTree = npc.dialogueTree as Record<string, any>
     const startNode = dialogueTree.start
 
     if (!startNode) {
@@ -35,6 +40,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // 回傳初始對話（start 節點）
     return NextResponse.json({
       text: startNode.text,
       options: startNode.options || [],
@@ -54,4 +60,3 @@ export async function POST(request: NextRequest) {
     )
   }
 }
-

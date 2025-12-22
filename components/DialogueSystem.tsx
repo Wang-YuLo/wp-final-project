@@ -2,16 +2,43 @@
 
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import type { DialogueResponse } from '@/lib/game-api'
+
+interface DialogueNode {
+  text: string
+  options?: Array<{ text: string; next: string }>
+}
+
+interface DialogueResponse {
+  nextDialogue: DialogueNode
+  dialogueEnded?: boolean
+  taskCompleted?: boolean
+  itemUnlocked?: {
+    id: string
+    itemName: string
+    itemNumber: number
+  }
+}
 
 interface DialogueSystemProps {
   npcId: string
   npcName: string
   gameProgressId: string
-  onDialogueComplete?: (itemUnlocked?: { id: string; itemName: string; itemNumber: number }) => void
+  onDialogueComplete?: (itemUnlocked?: {
+    id: string
+    itemName: string
+    itemNumber: number
+  }) => void
   onClose?: () => void
 }
 
+/**
+ * DialogueSystem 元件
+ * 
+ * 根據專案說明實作：
+ * - 分支式敘舊對話系統
+ * - 對話需往特定方向進行才會觸發獎勵
+ * - 完成正確對話路徑後獲得道具一（題目卡）
+ */
 export default function DialogueSystem({
   npcId,
   npcName,
@@ -19,25 +46,17 @@ export default function DialogueSystem({
   onDialogueComplete,
   onClose,
 }: DialogueSystemProps) {
-  const [currentDialogue, setCurrentDialogue] = useState<{
-    text: string
-    options?: Array<{ text: string; next: string }>
-  } | null>(null)
+  const [dialogue, setDialogue] = useState<DialogueNode | null>(null)
   const [displayedText, setDisplayedText] = useState('')
   const [isTyping, setIsTyping] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [showItemUnlocked, setShowItemUnlocked] = useState(false)
-  const [unlockedItem, setUnlockedItem] = useState<{
+  const [itemUnlocked, setItemUnlocked] = useState<{
     id: string
     itemName: string
     itemNumber: number
   } | null>(null)
-  const [pendingItemUnlocked, setPendingItemUnlocked] = useState<{
-    id: string
-    itemName: string
-    itemNumber: number
-  } | null>(null)
+  const [dialogueEnded, setDialogueEnded] = useState(false)
 
   // 載入初始對話
   useEffect(() => {
@@ -55,7 +74,7 @@ export default function DialogueSystem({
         }
 
         const data = await response.json()
-        setCurrentDialogue(data)
+        setDialogue(data)
       } catch (err) {
         setError(err instanceof Error ? err.message : '載入初始對話失敗')
       } finally {
@@ -66,14 +85,14 @@ export default function DialogueSystem({
     loadInitialDialogue()
   }, [npcId])
 
-  // 文字逐字顯示效果
+  // 文字逐字顯示效果（打字機效果）
   useEffect(() => {
-    if (!currentDialogue) return
+    if (!dialogue) return
 
     setIsTyping(true)
     setDisplayedText('')
     let index = 0
-    const text = currentDialogue.text
+    const text = dialogue.text
 
     const timer = setInterval(() => {
       if (index < text.length) {
@@ -86,8 +105,9 @@ export default function DialogueSystem({
     }, 30) // 每 30ms 顯示一個字
 
     return () => clearInterval(timer)
-  }, [currentDialogue])
+  }, [dialogue])
 
+  // 處理選項點擊
   const handleOptionClick = async (selectedOption: string) => {
     setLoading(true)
     setError(null)
@@ -111,19 +131,12 @@ export default function DialogueSystem({
       const data: DialogueResponse = await response.json()
 
       // 更新對話內容
-      setCurrentDialogue(data.nextDialogue)
+      setDialogue(data.nextDialogue)
+      setDialogueEnded(data.dialogueEnded || false)
 
-      // 如果任務完成，顯示獲得道具動畫
+      // 如果獲得道具，記錄並顯示動畫
       if (data.itemUnlocked) {
-        setUnlockedItem(data.itemUnlocked)
-        setPendingItemUnlocked(data.itemUnlocked)
-        setShowItemUnlocked(true)
-        // 不自動觸發，等待用戶點擊繼續按鈕
-      }
-      
-      // 如果對話結束（沒有選項），確保顯示繼續按鈕
-      if (data.dialogueEnded || !data.nextDialogue.options || data.nextDialogue.options.length === 0) {
-        // 對話結束，等待用戶點擊繼續按鈕
+        setItemUnlocked(data.itemUnlocked)
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : '對話處理失敗')
@@ -132,7 +145,15 @@ export default function DialogueSystem({
     }
   }
 
-  if (loading) {
+  // 處理繼續按鈕（對話結束時）
+  const handleContinue = () => {
+    if (onDialogueComplete) {
+      onDialogueComplete(itemUnlocked || undefined)
+    }
+  }
+
+  // 載入中狀態
+  if (loading && !dialogue) {
     return (
       <div className="dialogue-system">
         <div className="dialogue-system__overlay" />
@@ -140,7 +161,6 @@ export default function DialogueSystem({
           className="dialogue-system__container"
           initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
         >
           <div className="dialogue-system__loading">
             <div className="dialogue-system__spinner" />
@@ -151,7 +171,7 @@ export default function DialogueSystem({
     )
   }
 
-  if (!currentDialogue) {
+  if (!dialogue) {
     return null
   }
 
@@ -163,12 +183,13 @@ export default function DialogueSystem({
         initial={{ opacity: 0, y: 50 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 50 }}
-        transition={{ duration: 0.3 }}
       >
+        {/* NPC 名稱標題 */}
         <div className="dialogue-system__header">
           <h3 className="dialogue-system__npc-name">{npcName}</h3>
         </div>
 
+        {/* 對話內容（打字機效果） */}
         <div className="dialogue-system__content">
           <p className="dialogue-system__text">
             {displayedText}
@@ -176,16 +197,20 @@ export default function DialogueSystem({
           </p>
         </div>
 
+        {/* 錯誤訊息 */}
         {error && (
           <div className="dialogue-system__error">
             <p>{error}</p>
           </div>
         )}
 
-        {!isTyping && currentDialogue.options && currentDialogue.options.length > 0 && (
-          <div className="dialogue-system__options">
-            <AnimatePresence>
-              {currentDialogue.options.map((option, index) => (
+        {/* 對話選項按鈕（只有在文字顯示完畢且存在選項時顯示） */}
+        {!isTyping &&
+          dialogue.options &&
+          dialogue.options.length > 0 &&
+          !loading && (
+            <div className="dialogue-system__options">
+              {dialogue.options.map((option, index) => (
                 <motion.button
                   key={option.next}
                   className="dialogue-system__option"
@@ -193,7 +218,6 @@ export default function DialogueSystem({
                   disabled={loading}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
                   transition={{ delay: index * 0.1 }}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
@@ -201,46 +225,35 @@ export default function DialogueSystem({
                   {option.text}
                 </motion.button>
               ))}
-            </AnimatePresence>
-          </div>
-        )}
+            </div>
+          )}
 
-        {/* 如果對話沒有選項，顯示繼續按鈕（即使顯示道具動畫也顯示） */}
-        {!isTyping && 
-         (!currentDialogue.options || currentDialogue.options.length === 0) && 
-         !loading && (
-          <motion.button
-            className="dialogue-system__continue"
-            onClick={() => {
-              // 如果有待處理的道具，傳遞道具資訊
-              if (onDialogueComplete) {
-                onDialogueComplete(pendingItemUnlocked || undefined)
-              }
-              // 清除待處理的道具和動畫狀態
-              setPendingItemUnlocked(null)
-              setShowItemUnlocked(false)
-            }}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            style={{ 
-              marginTop: showItemUnlocked ? '1rem' : '0',
-              zIndex: 10 
-            }}
-          >
-            繼續
-          </motion.button>
-        )}
+        {/* 繼續按鈕（對話結束時顯示） */}
+        {!isTyping &&
+          (dialogueEnded || !dialogue.options || dialogue.options.length === 0) &&
+          !loading && (
+            <motion.button
+              className="dialogue-system__continue"
+              onClick={handleContinue}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              繼續
+            </motion.button>
+          )}
 
+        {/* 載入指示器 */}
         {loading && (
           <div className="dialogue-system__loading">
             <div className="dialogue-system__spinner" />
           </div>
         )}
 
+        {/* 獲得道具動畫 */}
         <AnimatePresence>
-          {showItemUnlocked && unlockedItem && (
+          {itemUnlocked && (
             <motion.div
               className="dialogue-system__item-unlocked"
               initial={{ opacity: 0, scale: 0.5 }}
@@ -250,7 +263,7 @@ export default function DialogueSystem({
             >
               <div className="dialogue-system__item-icon">✨</div>
               <p className="dialogue-system__item-message">
-                獲得道具：{unlockedItem.itemName}
+                獲得道具：{itemUnlocked.itemName}
               </p>
             </motion.div>
           )}
@@ -259,4 +272,3 @@ export default function DialogueSystem({
     </div>
   )
 }
-
