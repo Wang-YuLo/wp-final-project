@@ -22,9 +22,15 @@ const authConfig = {
         // 查詢使用者
         const user = await prisma.user.findUnique({
           where: { email },
+          select: {
+            id: true,
+            email: true,
+            password: true,
+            name: true,
+          },
         })
 
-        if (!user) {
+        if (!user || !user.password) {
           return null
         }
 
