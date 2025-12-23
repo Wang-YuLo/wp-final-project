@@ -14,10 +14,11 @@ type MysticLayoutProps = {
 type GiftPhase = 'idle' | 'opening' | 'opened'
 
 export default function MysticLayout({ children }: MysticLayoutProps) {
-  const { data: session } = useSession()
+  const { data: session, status } = useSession()
   const pathname = usePathname()
   const router = useRouter()
-  const user = session?.user
+  // 確保只有在 session 存在且狀態為 authenticated 時才認為已登入
+  const user = status === 'authenticated' && session?.user ? session.user : null
 
   const [giftPhase, setGiftPhase] = useState<GiftPhase>('idle')
 
