@@ -73,11 +73,15 @@ export async function GET(
 
     // 註冊新細明體（MingLiU）字體
     // #region agent log
-    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/api/games/[slug]/pdf/route.ts:58',message:'Registering MingLiU font',data:{slug,type},timestamp:Date.now(),sessionId:'debug-session',runId:'font-mingliu',hypothesisId:'mingliu'})}).catch(()=>{});
+    if (process.env.NODE_ENV === 'development') {
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/api/games/[slug]/pdf/route.ts:58',message:'Registering MingLiU font',data:{slug,type},timestamp:Date.now(),sessionId:'debug-session',runId:'font-mingliu',hypothesisId:'mingliu'})}).catch(()=>{});
+    }
     // #endregion
     await registerChineseFont()
     // #region agent log
-    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/api/games/[slug]/pdf/route.ts:61',message:'Font registration completed',data:{slug,type},timestamp:Date.now(),sessionId:'debug-session',runId:'font-mingliu',hypothesisId:'mingliu'})}).catch(()=>{});
+    if (process.env.NODE_ENV === 'development') {
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/api/games/[slug]/pdf/route.ts:61',message:'Font registration completed',data:{slug,type},timestamp:Date.now(),sessionId:'debug-session',runId:'font-mingliu',hypothesisId:'mingliu'})}).catch(()=>{});
+    }
     // #endregion
 
     // 產生 QR Code
@@ -143,12 +147,16 @@ export async function GET(
 
     // 將 React 元件渲染為 PDF buffer
     // #region agent log
-    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/api/games/[slug]/pdf/route.ts:123',message:'About to render PDF',data:{type,componentType:type === 'setup' ? 'SetupGuidePDF' : 'GameManualPDF'},timestamp:Date.now(),sessionId:'debug-session',runId:'font-debug',hypothesisId:'D'})}).catch(()=>{});
+    if (process.env.NODE_ENV === 'development') {
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/api/games/[slug]/pdf/route.ts:123',message:'About to render PDF',data:{type,componentType:type === 'setup' ? 'SetupGuidePDF' : 'GameManualPDF'},timestamp:Date.now(),sessionId:'debug-session',runId:'font-debug',hypothesisId:'D'})}).catch(()=>{});
+    }
     // #endregion
     // @ts-expect-error - renderToBuffer 的類型定義較嚴格，但我們的元件確實返回 Document
     const pdfBuffer = await renderToBuffer(pdfComponent)
     // #region agent log
-    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/api/games/[slug]/pdf/route.ts:125',message:'PDF rendered successfully',data:{bufferSize:pdfBuffer.length},timestamp:Date.now(),sessionId:'debug-session',runId:'font-debug',hypothesisId:'D'})}).catch(()=>{});
+    if (process.env.NODE_ENV === 'development') {
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/api/games/[slug]/pdf/route.ts:125',message:'PDF rendered successfully',data:{bufferSize:pdfBuffer.length},timestamp:Date.now(),sessionId:'debug-session',runId:'font-debug',hypothesisId:'D'})}).catch(()=>{});
+    }
     // #endregion
 
     // 設定檔案名稱

@@ -5,7 +5,9 @@ import { getChineseFont } from './fonts'
 
 // 定義樣式
 // #region agent log
-fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/GameManualPDF.tsx:7',message:'StyleSheet.create called',data:{fontFamily:getChineseFont()},timestamp:Date.now(),sessionId:'debug-session',runId:'font-debug',hypothesisId:'C'})}).catch(()=>{});
+if (process.env.NODE_ENV === 'development') {
+  fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/GameManualPDF.tsx:7',message:'StyleSheet.create called',data:{fontFamily:getChineseFont()},timestamp:Date.now(),sessionId:'debug-session',runId:'font-debug',hypothesisId:'C'})}).catch(()=>{});
+}
 // #endregion
 const styles = StyleSheet.create({
   page: {

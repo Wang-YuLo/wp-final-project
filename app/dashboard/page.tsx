@@ -21,17 +21,23 @@ export default function DashboardPage() {
 
   const downloadPDF = async (slug: string, type: 'setup' | 'game') => {
     // #region agent log
-    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:22',message:'downloadPDF called',data:{slug,type,downloadingPDFState:downloadingPDF},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+    if (process.env.NODE_ENV === 'development') {
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:22',message:'downloadPDF called',data:{slug,type,downloadingPDFState:downloadingPDF},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+    }
     // #endregion
     try {
       setDownloadingPDF({ slug, type })
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:25',message:'Fetching PDF',data:{url:`/api/games/${slug}/pdf?type=${type}`},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:25',message:'Fetching PDF',data:{url:`/api/games/${slug}/pdf?type=${type}`},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+      }
       // #endregion
       const response = await fetch(`/api/games/${slug}/pdf?type=${type}`)
       
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:29',message:'PDF response received',data:{ok:response.ok,status:response.status,contentType:response.headers.get('content-type')},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:29',message:'PDF response received',data:{ok:response.ok,status:response.status,contentType:response.headers.get('content-type')},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+      }
       // #endregion
       
       if (!response.ok) {
@@ -51,7 +57,9 @@ export default function DashboardPage() {
 
       const blob = await response.blob()
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:37',message:'Blob created, creating download',data:{blobSize:blob.size,blobType:blob.type},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:37',message:'Blob created, creating download',data:{blobSize:blob.size,blobType:blob.type},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+      }
       // #endregion
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
@@ -65,11 +73,15 @@ export default function DashboardPage() {
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:46',message:'PDF download triggered',data:{filename:a.download},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:46',message:'PDF download triggered',data:{filename:a.download},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+      }
       // #endregion
     } catch (error) {
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:48',message:'PDF download error',data:{error:error instanceof Error?error.message:String(error)},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:48',message:'PDF download error',data:{error:error instanceof Error?error.message:String(error)},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+      }
       // #endregion
       console.error('下載 PDF 失敗:', error)
       alert('下載 PDF 失敗，請稍後再試')
@@ -117,7 +129,9 @@ export default function DashboardPage() {
           href="/create"
           onClick={(e) => {
             // #region agent log
-            fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:115',message:'Create game link clicked',data:{hasSession:!!session,userId:session?.user?.id},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'D'})}).catch(()=>{});
+            if (process.env.NODE_ENV === 'development') {
+              fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:115',message:'Create game link clicked',data:{hasSession:!!session,userId:session?.user?.id},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'D'})}).catch(()=>{});
+            }
             // #endregion
           }}
         >
@@ -156,7 +170,9 @@ export default function DashboardPage() {
                   type="button"
                   onClick={(e) => {
                     // #region agent log
-                    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:114',message:'Setup guide button clicked',data:{slug:game.slug,disabled:!!downloadingPDF && downloadingPDF.slug === game.slug,downloadingPDFState:downloadingPDF},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'B'})}).catch(()=>{});
+                    if (process.env.NODE_ENV === 'development') {
+                      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:114',message:'Setup guide button clicked',data:{slug:game.slug,disabled:!!downloadingPDF && downloadingPDF.slug === game.slug,downloadingPDFState:downloadingPDF},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'B'})}).catch(()=>{});
+                    }
                     // #endregion
                     e.preventDefault()
                     e.stopPropagation()
@@ -177,7 +193,9 @@ export default function DashboardPage() {
                   type="button"
                   onClick={(e) => {
                     // #region agent log
-                    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:126',message:'Game manual button clicked',data:{slug:game.slug,disabled:!!downloadingPDF && downloadingPDF.slug === game.slug,downloadingPDFState:downloadingPDF},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'B'})}).catch(()=>{});
+                    if (process.env.NODE_ENV === 'development') {
+                      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:126',message:'Game manual button clicked',data:{slug:game.slug,disabled:!!downloadingPDF && downloadingPDF.slug === game.slug,downloadingPDFState:downloadingPDF},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'B'})}).catch(()=>{});
+                    }
                     // #endregion
                     e.preventDefault()
                     e.stopPropagation()
