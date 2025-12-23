@@ -99,6 +99,12 @@ export default function MysticLayout({ children }: MysticLayoutProps) {
               >
                 建立 Game
               </Link>
+              <Link
+                href="/demo-game"
+                className={pathname === '/demo-game' ? 'mystic-nav__link active' : 'mystic-nav__link'}
+              >
+                試玩 Demo
+              </Link>
               <button className="mystic-nav__button" onClick={handleLogout} type="button">
                 登出
               </button>

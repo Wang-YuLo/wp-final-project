@@ -72,30 +72,15 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // 密碼正確，使用 NextAuth 的 signIn 函數進行登入
-    const result = await signIn('credentials', {
-      email,
-      password,
-      redirect: false,
-    })
+    // 密碼正確，回傳成功（實際的 session 建立由前端 NextAuth signIn 處理）
     // #region agent log
-    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/route.ts:33',message:'SignIn result',data:{hasResult:!!result,hasError:!!result?.error,error:result?.error},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'C'})}).catch(()=>{});
+    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/route.ts:65',message:'Password validated successfully',data:{email,userId:user.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'C'})}).catch(()=>{});
     // #endregion
 
-    // 檢查登入結果（理論上不會失敗，因為我們已經驗證過密碼）
-    if (result?.error) {
-      return NextResponse.json(
-        { error: 'LOGIN_FAILED', message: '登入失敗，請稍後再試' },
-        { status: 500 }
-      )
-    }
-
-    // 登入成功
-    // #region agent log
-    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/route.ts:45',message:'Login successful',data:{email},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'C'})}).catch(()=>{});
-    // #endregion
+    // 登入驗證成功（前端會使用 NextAuth signIn 建立 session）
     return NextResponse.json({
-      message: '登入成功',
+      message: '登入驗證成功',
+      success: true,
     })
   } catch (error) {
     if (error instanceof z.ZodError) {
