@@ -102,9 +102,9 @@ const authConfig = {
   // 確保在生產環境中正確處理 session
   useSecureCookies: process.env.NODE_ENV === 'production',
   // Cookie 設定，確保在生產環境正確運作
+  // 注意：不要自訂 cookie 名稱，使用 NextAuth 預設名稱，這樣 middleware 的 getToken 才能正確讀取
   cookies: {
     sessionToken: {
-      name: `${process.env.NODE_ENV === 'production' ? '__Secure-' : ''}next-auth.session-token`,
       options: {
         httpOnly: true,
         sameSite: 'lax' as const,

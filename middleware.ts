@@ -33,6 +33,13 @@ export async function middleware(request: NextRequest) {
   // 使用 getToken 來驗證 JWT，這比 auth() 更輕量
   // 不會引入 Prisma 客戶端，減少 Edge Function 大小
   // 注意：Edge Runtime 不支持 fetch，所以無法在這裡記錄日誌
+  
+  // 如果已經在登入或註冊頁面，直接通過（避免循環）
+  // 這必須在 getToken 之前檢查，避免不必要的 token 驗證
+  if (pathname === '/login' || pathname === '/register') {
+    return NextResponse.next()
+  }
+  
   try {
     const token = await getToken({
       req: request,
@@ -51,7 +58,11 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next()
   } catch (error) {
     // 如果 token 驗證失敗，也導向登入頁面
-    console.error('Middleware token verification error:', error)
+    // 注意：在 Edge Runtime 中，console.error 可能不會顯示，但不會影響功能
+    if (process.env.NODE_ENV === 'development') {
+      console.error('Middleware token verification error:', error)
+    }
+    
     const loginUrl = new URL('/login', request.url)
     loginUrl.searchParams.set('callbackUrl', pathname)
     return NextResponse.redirect(loginUrl)

@@ -1,7 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState, Suspense, useEffect } from 'react'
+import { useState, Suspense, useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -22,13 +22,21 @@ function LoginForm() {
   const fromRegister = searchParams.get('fromRegister') === 'true'
   const oauthError = searchParams.get('error')
   const [formError, setFormError] = useState<string | null>(null)
+  const hasRedirectedRef = useRef(false) // 追蹤是否已經處理過導向
 
-  // 如果已經登入，導向 dashboard
+  // 如果已經登入，導向 dashboard（但只在初次載入時檢查，避免與登入流程衝突）
   useEffect(() => {
-    if (status === 'authenticated' && session?.user) {
+    // 只在初次載入且已經登入時導向，避免與登入流程衝突
+    // 使用 ref 來追蹤是否已經處理過導向，避免重複導向
+    if (status === 'authenticated' && session?.user && !hasRedirectedRef.current) {
+      hasRedirectedRef.current = true // 標記已經處理過
       const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
       // 使用 window.location.href 確保完整重新載入，特別是在生產環境
-      window.location.href = callbackUrl
+      // 但先等待一小段時間，確保 session 完全建立
+      const timer = setTimeout(() => {
+        window.location.href = callbackUrl
+      }, 300)
+      return () => clearTimeout(timer)
     }
   }, [status, session, searchParams])
 
@@ -108,9 +116,15 @@ function LoginForm() {
       // 強制更新 session
       await update()
       
+      // 等待更長時間確保 cookie 已設定（特別是在生產環境）
+      // 這可以避免導向時 middleware 還讀不到 token 的問題
+      // 增加等待時間到 1000ms，確保 cookie 完全寫入瀏覽器
+      await new Promise(resolve => setTimeout(resolve, 1000))
+      
       // 使用 window.location.href 強制完整重新載入
       // 這確保 session cookie 完全設定，中間件能正確讀取 token
       // 特別是在生產環境，這能避免 SPA 路由導向的問題
+      // 使用完整的 URL 確保正確導向
       window.location.href = callbackUrl
     } catch (error) {
       console.error('登入錯誤:', error)

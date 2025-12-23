@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
 import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 
 type Game = {
   id: string
@@ -14,7 +15,8 @@ type Game = {
 }
 
 export default function DashboardPage() {
-  const { data: session } = useSession()
+  const { data: session, status } = useSession()
+  const router = useRouter()
   const [games, setGames] = useState<Game[]>([])
   const [loading, setLoading] = useState(true)
   const [downloadingPDF, setDownloadingPDF] = useState<{ slug: string; type: string } | null>(null)
@@ -91,12 +93,36 @@ export default function DashboardPage() {
   }
 
   useEffect(() => {
+    // 如果正在載入 session，不執行任何操作
+    if (status === 'loading') {
+      return
+    }
+
+    // 如果未登入，導向登入頁面（但使用 window.location 避免 SPA 路由問題）
+    if (status === 'unauthenticated') {
+      // 使用 window.location 確保完整重新載入，避免循環
+      window.location.href = '/login?callbackUrl=/dashboard'
+      return
+    }
+
+    // 只有當 session 存在時才 fetch games
     async function fetchGames() {
       try {
         const response = await fetch('/api/games')
+        
+        // 如果未授權，導向登入頁面
+        if (response.status === 401) {
+          // 使用 window.location 確保完整重新載入，避免循環
+          window.location.href = '/login?callbackUrl=/dashboard'
+          setLoading(false)
+          return
+        }
+        
         if (response.ok) {
           const data = await response.json()
           setGames(data)
+        } else {
+          console.error('取得遊戲列表失敗:', response.status, response.statusText)
         }
       } catch (error) {
         console.error('取得遊戲列表失敗:', error)
@@ -107,9 +133,33 @@ export default function DashboardPage() {
 
     if (session) {
       fetchGames()
+    } else {
+      // 如果 session 不存在但 status 不是 loading，可能是未登入
+      setLoading(false)
     }
-  }, [session])
+  }, [session, status])
 
+  // 如果正在載入 session，顯示載入畫面
+  if (status === 'loading') {
+    return (
+      <div className="route-loader">
+        <div className="route-loader__orb" />
+        <p>檢查登入狀態...</p>
+      </div>
+    )
+  }
+
+  // 如果未登入，顯示載入畫面（正在導向）
+  if (status === 'unauthenticated') {
+    return (
+      <div className="route-loader">
+        <div className="route-loader__orb" />
+        <p>導向登入頁面...</p>
+      </div>
+    )
+  }
+
+  // 如果正在載入遊戲資料，顯示載入畫面
   if (loading) {
     return (
       <div className="route-loader">
