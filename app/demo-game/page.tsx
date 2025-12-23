@@ -113,7 +113,7 @@ export default function DemoGamePage() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <SchoolScene onBack={handleBackToMap} />
+            <SchoolScene onBack={handleBackToMap} onEnterPuzzle={handleEnterPuzzle} />
           </motion.div>
         )}
 

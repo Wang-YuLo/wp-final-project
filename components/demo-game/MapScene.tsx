@@ -88,7 +88,13 @@ export default function MapScene({ onLocationSelect, onEnterPuzzle }: MapScenePr
   }
 
   // 合併所有道具
-  const allItems = {
+  const allItems: Record<string, {
+    name: string
+    image: string | null
+    type: string
+    content?: string
+    isCustomCard?: boolean
+  }> = {
     ...initialItems,
     ...Object.entries(gameItems)
       .filter(([key]) => collectedItems[key as keyof typeof collectedItems])
@@ -318,7 +324,7 @@ export default function MapScene({ onLocationSelect, onEnterPuzzle }: MapScenePr
                 <div className="map-scene__item-viewer-card">
                   <div className="map-scene__item-viewer-card-paper-white" />
                 </div>
-              ) : (
+              ) : allItems[selectedItem].image ? (
                 // 其他道具圖示
                 <div className="map-scene__item-viewer-image">
                   <Image
@@ -329,7 +335,7 @@ export default function MapScene({ onLocationSelect, onEnterPuzzle }: MapScenePr
                     style={{ objectFit: 'contain' }}
                   />
                 </div>
-              )}
+              ) : null}
             </motion.div>
           </motion.div>
         )}
