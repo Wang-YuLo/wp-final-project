@@ -18,7 +18,7 @@ type LoginFormValues = z.infer<typeof loginSchema>
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { data: session, status } = useSession()
+  const { data: session, status, update } = useSession()
   const fromRegister = searchParams.get('fromRegister') === 'true'
   const oauthError = searchParams.get('error')
   const [formError, setFormError] = useState<string | null>(null)
@@ -27,9 +27,10 @@ function LoginForm() {
   useEffect(() => {
     if (status === 'authenticated' && session?.user) {
       const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
-      router.push(callbackUrl)
+      // 使用 window.location.href 確保完整重新載入，特別是在生產環境
+      window.location.href = callbackUrl
     }
-  }, [status, session, router, searchParams])
+  }, [status, session, searchParams])
 
   // 檢查是否有 OAuth 錯誤
   useEffect(() => {
@@ -104,9 +105,13 @@ function LoginForm() {
       // 登入成功，更新 session 並導向
       const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
       
-      // 使用 router.push 和 refresh 來更新 session
-      router.push(callbackUrl)
-      router.refresh()
+      // 強制更新 session
+      await update()
+      
+      // 使用 window.location.href 強制完整重新載入
+      // 這確保 session cookie 完全設定，中間件能正確讀取 token
+      // 特別是在生產環境，這能避免 SPA 路由導向的問題
+      window.location.href = callbackUrl
     } catch (error) {
       console.error('登入錯誤:', error)
       setFormError('登入失敗，請稍後再試')

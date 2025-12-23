@@ -101,6 +101,18 @@ const authConfig = {
   debug: process.env.NODE_ENV === 'development', // 開發環境啟用除錯模式
   // 確保在生產環境中正確處理 session
   useSecureCookies: process.env.NODE_ENV === 'production',
+  // Cookie 設定，確保在生產環境正確運作
+  cookies: {
+    sessionToken: {
+      name: `${process.env.NODE_ENV === 'production' ? '__Secure-' : ''}next-auth.session-token`,
+      options: {
+        httpOnly: true,
+        sameSite: 'lax' as const,
+        path: '/',
+        secure: process.env.NODE_ENV === 'production',
+      },
+    },
+  },
   callbacks: {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     async signIn({ user, account, profile }: { user: any; account?: any; profile?: any }) {
