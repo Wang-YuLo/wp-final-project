@@ -31,7 +31,7 @@ async function main() {
         '你收到一個神秘的包裹，打開後發現裡面是一件熟悉的制服，還有一封信。信中寫著：「禮物藏在回憶的夾縫中，回到那些曾經的時光，尋找屬於你的答案。」',
       endingMessage:
         '恭喜你完成了這場回憶之旅！希望這份禮物能帶給你美好的回憶。',
-      finalPassword: 'MEMORY2024',
+      finalPassword: '1234', // 4 位數字密碼（可從資料庫更改）
       sceneImageUrl: null,
     },
   })

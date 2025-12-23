@@ -25,8 +25,8 @@ export default function MysticLayout({ children }: MysticLayoutProps) {
     await signOut({ callbackUrl: '/login' })
   }
 
-  // 只在首頁和 demo-game 頁面顯示禮物盒
-  const showGiftBox = pathname === '/' || pathname === '/demo-game'
+  // 只在首頁顯示禮物盒（demo-game 頁面有自己的開場動畫）
+  const showGiftBox = pathname === '/'
   // 只在首頁添加點擊互動
   const isHomePage = pathname === '/'
   const isDemoGamePage = pathname === '/demo-game'
