@@ -137,15 +137,6 @@ export async function POST(request: NextRequest) {
     if (isPathCorrect && nextNode.reward) {
       taskCompleted = true
 
-      // 更新 GameProgress：任務一完成（currentTask = 2）
-      await prisma.gameProgress.update({
-        where: { id: gameProgressId },
-        data: {
-          currentTask: 2,
-          conversationState: newConversationState,
-        },
-      })
-
       // 查詢對應的道具（itemNumber = 1）
       const item = await prisma.item.findFirst({
         where: {
@@ -155,11 +146,38 @@ export async function POST(request: NextRequest) {
       })
 
       if (item) {
+        // 取得已收集的道具列表
+        const collectedItems = (gameProgress.collectedItems as string[]) || []
+        
+        // 如果道具尚未收集，自動加入
+        const updatedCollectedItems = collectedItems.includes(item.id)
+          ? collectedItems
+          : [...collectedItems, item.id]
+
+        // 更新 GameProgress：任務一完成（currentTask = 2）並自動收集道具
+        await prisma.gameProgress.update({
+          where: { id: gameProgressId },
+          data: {
+            currentTask: 2,
+            conversationState: newConversationState,
+            collectedItems: updatedCollectedItems,
+          },
+        })
+
         itemUnlocked = {
           id: item.id,
           itemName: item.itemName,
           itemNumber: item.itemNumber,
         }
+      } else {
+        // 即使沒有道具，也要更新任務進度
+        await prisma.gameProgress.update({
+          where: { id: gameProgressId },
+          data: {
+            currentTask: 2,
+            conversationState: newConversationState,
+          },
+        })
       }
     } else {
       // 只更新對話狀態

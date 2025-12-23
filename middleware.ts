@@ -13,6 +13,7 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   // 定義需要保護的路由
+  // 注意：/admin 不需要系統登入，使用獨立的密碼驗證
   const protectedRoutes = [
     '/dashboard',
     '/create',
@@ -31,21 +32,30 @@ export async function middleware(request: NextRequest) {
 
   // 使用 getToken 來驗證 JWT，這比 auth() 更輕量
   // 不會引入 Prisma 客戶端，減少 Edge Function 大小
-  const token = await getToken({
-    req: request,
-    secret: process.env.NEXTAUTH_SECRET,
-  })
+  // 注意：Edge Runtime 不支持 fetch，所以無法在這裡記錄日誌
+  try {
+    const token = await getToken({
+      req: request,
+      secret: process.env.NEXTAUTH_SECRET,
+    })
 
-  // 如果未登入，導向登入頁面
-  if (!token) {
+    // 如果未登入，導向登入頁面
+    if (!token) {
+      const loginUrl = new URL('/login', request.url)
+      // 儲存原本要前往的 URL，登入後可以導向回來
+      loginUrl.searchParams.set('callbackUrl', pathname)
+      return NextResponse.redirect(loginUrl)
+    }
+
+    // 已登入，允許通過
+    return NextResponse.next()
+  } catch (error) {
+    // 如果 token 驗證失敗，也導向登入頁面
+    console.error('Middleware token verification error:', error)
     const loginUrl = new URL('/login', request.url)
-    // 儲存原本要前往的 URL，登入後可以導向回來
     loginUrl.searchParams.set('callbackUrl', pathname)
     return NextResponse.redirect(loginUrl)
   }
-
-  // 已登入，允許通過
-  return NextResponse.next()
 }
 
 // 設定 middleware 要執行的路由

@@ -91,18 +91,11 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
           return [
             {
               id: 'start',
-              npcText: '好久不見！最近過得怎麼樣？',
+              npcText: '是你啊！看到你回來真好。題目卡有幫上忙嗎？',
               options: [
-                { text: '還不錯，老師您呢？', next: 'chat-1' },
-                { text: '有點忙，但還算順利', next: 'chat-1' },
-              ],
-            },
-            {
-              id: 'chat-1',
-              npcText: '我很好，謝謝關心。有空多回來看看！',
-              options: [
-                { text: '好的，我會的', next: 'close' },
-                { text: '謝謝老師', next: 'close' },
+                { text: '很有幫助，謝謝老師', next: 'close' },
+                { text: '還在研究中，但線索很清晰', next: 'close' },
+                { text: '我想問一下關於卡片上的內容', next: 'close' },
               ],
             },
           ]
@@ -111,29 +104,34 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
         return [
           {
             id: 'start',
-            npcText: '好久不見！最近過得怎麼樣？',
+            npcText: '是你啊！沒想到會在這裡遇到你。還記得我們以前歷史課討論過的古代數字系統嗎？像是羅馬數字、還有一些特殊的記數方式。',
             options: [
-              { text: '還不錯，老師您呢？', next: 'correct-1' },
-              { text: '老師，我還有點事情……先走了！', next: 'wrong-1' },
+              { text: '當然記得！那些數字系統很有趣', next: 'correct-1' },
+              { text: '我想想……是關於古代記數法的嗎？', next: 'correct-1' },
+              { text: '抱歉，我記不太清楚了', next: 'wrong-1' },
             ],
           },
           {
             id: 'correct-1',
-            npcText: '我很好，謝謝關心。對了，你還記得我們之前討論的那個話題嗎？',
+            npcText: '很好！看來你對那些內容還有印象。我這裡有一張題目卡，裡面有一些關於數字系統的線索，或許對你現在遇到的謎題有幫助。',
             options: [
-              { text: '當然記得，那個很有趣', next: 'correct-2' },
-              { text: '抱歉，我忘記了', next: 'wrong-1' },
+              { text: '謝謝老師！這正是我需要的', next: 'complete-teacher' },
+              { text: '太感謝了！我會好好研究的', next: 'complete-teacher' },
+              { text: '老師您怎麼知道我在解謎？', next: 'correct-2' },
             ],
           },
           {
             id: 'correct-2',
-            npcText: '很好！那這張卡片給你，裡面有一些線索。',
-            options: [{ text: '謝謝老師！', next: 'complete-teacher' }],
+            npcText: '哈哈，我注意到你似乎在尋找什麼。這張卡片應該能指引你方向。',
+            options: [{ text: '原來如此，謝謝老師！', next: 'complete-teacher' }],
           },
           {
             id: 'wrong-1',
-            npcText: '沒關係，那我們改天再聊吧。',
-            options: [{ text: '好的，再見', next: 'close' }],
+            npcText: '沒關係，慢慢想。我們以前討論過羅馬數字、還有一些中世紀的記數方式……回憶總是在不經意間浮現。',
+            options: [
+              { text: '讓我想想……是關於古代記數法的嗎？', next: 'correct-1' },
+              { text: '我可能需要一點提示', next: 'close' },
+            ],
           },
         ]
       },
@@ -144,32 +142,47 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
       dialogueTree: [
         {
           id: 'start',
-          npcText: '嘿！沒想到會在這裡遇到你，畢業後過得如何？',
+          npcText: '嘿！沒想到會在這裡遇到你！你怎麼會回來學校？',
           options: [
-            { text: '還不錯，你呢？課業狀況如何？', next: 'chat-1' },
-            { text: '有點忙，你呢？', next: 'chat-2' },
+            { text: '回來看看老師，順便處理一些事情', next: 'chat-1' },
+            { text: '回來找一些資料，你最近課業如何？', next: 'chat-2' },
+            { text: '我在找一些線索，你有注意到教室裡有什麼特別的東西嗎？', next: 'chat-3' },
           ],
         },
         {
           id: 'chat-1',
-          npcText: '課業還算順利，只是有點累。你呢？工作還順利嗎？',
+          npcText: '原來如此！我最近課業壓力好大，每天都熬夜寫報告。你畢業後工作還順利嗎？',
           options: [
-            { text: '還行，慢慢適應中', next: 'end' },
-            { text: '還不錯，謝謝關心', next: 'end' },
+            { text: '還行，慢慢適應中。你也要注意身體', next: 'end' },
+            { text: '有點累，但還算順利。加油撐過去！', next: 'end' },
+            { text: '還不錯。對了，你有注意到教室牆上有什麼特別的東西嗎？', next: 'chat-3' },
           ],
         },
         {
           id: 'chat-2',
-          npcText: '我也很忙，課業壓力有點大。不過能遇到你真好！',
+          npcText: '課業壓力好大啊！最近要準備考試，每天都熬夜。對了，你在找什麼資料？',
           options: [
-            { text: '是啊，有機會再聊', next: 'end' },
-            { text: '加油！', next: 'end' },
+            { text: '一些關於數字系統的資料', next: 'end' },
+            { text: '算是吧，謝謝你的關心', next: 'end' },
+            { text: '你有注意到教室牆上有什麼符號或記號嗎？', next: 'chat-3' },
+          ],
+        },
+        {
+          id: 'chat-3',
+          npcText: '特別的東西？嗯……我剛才上課時好像看到牆上有一些奇怪的符號，但沒仔細看。你是在解什麼謎題嗎？',
+          options: [
+            { text: '對啊，那些符號可能是線索', next: 'end' },
+            { text: '算是吧，謝謝你的提示', next: 'end' },
+            { text: '沒錯，你有看到其他線索嗎？', next: 'end' },
           ],
         },
         {
           id: 'end',
-          npcText: '好的，那我們改天再聊吧！',
-          options: [{ text: '好的，再見', next: 'close' }],
+          npcText: '原來如此！那我就不打擾你了。改天有空一起吃飯聊聊！',
+          options: [
+            { text: '好啊，改天見！', next: 'close' },
+            { text: '再見，保重！', next: 'close' },
+          ],
         },
       ],
     },
@@ -182,18 +195,10 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
           return [
             {
               id: 'start',
-              npcText: '嘿！謝謝你剛才幫我買早餐，真的很感謝！',
+              npcText: '嘿！謝謝你剛才幫我買早餐！那個 NaOH 你試過了嗎？應該對你的謎題有幫助。',
               options: [
-                { text: '不客氣，能幫到妳我也很開心', next: 'chat-1' },
-                { text: '小事一樁，不用放在心上', next: 'chat-1' },
-              ],
-            },
-            {
-              id: 'chat-1',
-              npcText: '你人真好！有空多約吃飯吧。',
-              options: [
-                { text: '我會的，有機會再聊！', next: 'close' },
-                { text: '好，那我們改天見！', next: 'close' },
+                { text: '試過了，真的很神奇！', next: 'close' },
+                { text: '還沒，我正準備試試看', next: 'close' },
               ],
             },
           ]
@@ -203,16 +208,11 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
           return [
             {
               id: 'start',
-              npcText: '你回來了！早餐買好了嗎？',
+              npcText: '你回來了！早餐買好了嗎？我還在這裡等你。',
               options: [
-                { text: '還沒，我這就去買', next: 'not-yet' },
-                { text: '正在買，等等就回來', next: 'not-yet' },
+                { text: '還沒，我這就去買', next: 'close' },
+                { text: '正在買，等等就回來', next: 'close' },
               ],
-            },
-            {
-              id: 'not-yet',
-              npcText: '好的，那我等你！',
-              options: [{ text: '好的', next: 'close' }],
             },
           ]
         }
@@ -224,66 +224,89 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
               npcText: '你回來了！早餐買好了嗎？',
               options: [
                 { text: '買好了！這是妳的早餐', next: 'give-breakfast' },
+                { text: '當然，這是妳要的', next: 'give-breakfast' },
+                { text: '買好了，希望妳會喜歡', next: 'give-breakfast' },
               ],
             },
             {
               id: 'give-breakfast',
-              npcText: '太好了，謝謝你！對了，這個給你，應該對你有幫助。',
-              options: [{ text: '哇！謝謝妳，我會好好觀察怎麼使用的！', next: 'complete-item3' }],
+              npcText: '太好了，謝謝你！對了，這是我之前畢業時留下的 NaOH，或許對你解謎有幫助。',
+              options: [
+                { text: '謝謝妳！這正是我需要的', next: 'complete-item3' },
+                { text: '太感謝了！我會好好使用的', next: 'complete-item3' },
+              ],
             },
           ]
         }
-        // 初始對話（觸發早餐任務）
+        // 初始對話（觸發早餐任務）- 女同學是共友，已經畢業，假裝巧遇
         return [
           {
             id: 'start',
-            npcText: '咦？你怎麼會在這裡？',
+            npcText: '咦？你怎麼會在這裡？真巧！我剛好回來學校看看，沒想到會遇到你。',
             options: [
-              { text: '我也沒想到會遇到妳，妳怎麼會在這裡？', next: 'greet-1' },
-              { text: '剛好路過，那妳呢？', next: 'greet-2' },
+              { text: '我也回來看看，真巧遇到妳', next: 'greet-1' },
+              { text: '對啊，沒想到會遇到妳。妳畢業後過得如何？', next: 'greet-2' },
+              { text: '我在找一些線索，妳有看到什麼特別的東西嗎？', next: 'greet-3' },
             ],
           },
           {
             id: 'greet-1',
-            npcText: '我回來拿一些東西，沒想到會遇到你！最近過得怎麼樣？',
+            npcText: '是啊，真巧！我剛好回來拿一些之前留下的東西。對了，你現在在解什麼謎題嗎？我好像看到你在找什麼。',
             options: [
-              { text: '還不錯，那妳狀況如何？', next: 'greet-3' },
-              { text: '有點忙，但還算順利', next: 'greet-3' },
+              { text: '對啊，我在找一些線索', next: 'breakfast-request' },
+              { text: '算是吧，妳有看到什麼嗎？', next: 'breakfast-request' },
+              { text: '妳怎麼知道我在解謎？', next: 'greet-4' },
             ],
           },
           {
             id: 'greet-2',
-            npcText: '我也是回來拿東西的。對了，你最近過得如何？',
+            npcText: '還不錯！工作還算順利。對了，我剛才回來時看到你在找什麼，是在解謎題嗎？',
             options: [
-              { text: '還不錯，妳呢？', next: 'greet-3' },
-              { text: '還行，慢慢適應中', next: 'greet-3' },
+              { text: '對啊，我在找一些線索', next: 'breakfast-request' },
+              { text: '算是吧，妳有看到什麼嗎？', next: 'breakfast-request' },
+              { text: '妳怎麼知道我在解謎？', next: 'greet-4' },
             ],
           },
           {
             id: 'greet-3',
-            npcText: '我也還不錯！對了，你待會有空嗎？',
+            npcText: '特別的東西？嗯……我剛才回來時好像看到一些東西，但沒仔細看。對了，我還沒吃早餐，你待會有空嗎？',
             options: [
-              { text: '有啊，怎麼了？', next: 'breakfast-request' },
+              { text: '有啊，需要我幫忙買早餐嗎？', next: 'breakfast-request' },
               { text: '可能有點忙，什麼事？', next: 'breakfast-request' },
+              { text: '妳有看到什麼線索嗎？', next: 'breakfast-request' },
+            ],
+          },
+          {
+            id: 'greet-4',
+            npcText: '哈哈，我猜的！看你好像在找什麼東西。對了，我還沒吃早餐，可以幫我去買一份嗎？我回來拿東西有點走不開。',
+            options: [
+              { text: '當然可以！我這就去', next: 'breakfast-trigger' },
+              { text: '好啊，我幫妳買', next: 'breakfast-trigger' },
             ],
           },
           {
             id: 'breakfast-request',
-            npcText: '我還沒吃早餐，可以幫我去早餐店買一份嗎？我現在有點走不開。',
+            npcText: '可以幫我去早餐店買一份早餐嗎？我回來拿東西有點走不開。買回來後我有東西要給你，應該對你的謎題有幫助。',
             options: [
-              { text: '當然可以！我這就去', next: 'breakfast-accept' },
-              { text: '好啊，我幫妳買', next: 'breakfast-accept' },
+              { text: '當然可以！我這就去', next: 'breakfast-trigger' },
+              { text: '什麼東西？跟我的謎題有關嗎？', next: 'breakfast-hint' },
             ],
           },
           {
-            id: 'breakfast-accept',
-            npcText: '太好了！謝謝你！買回來後記得來找我。',
-            options: [{ text: '我會記得的！', next: 'breakfast-trigger' }],
+            id: 'breakfast-hint',
+            npcText: '嗯……可能有用吧！你先幫我買早餐，回來我再告訴你。',
+            options: [
+              { text: '好的，我這就去', next: 'breakfast-trigger' },
+              { text: '沒問題，等我回來', next: 'breakfast-trigger' },
+            ],
           },
           {
             id: 'breakfast-trigger',
-            npcText: '那就拜託你了！',
-            options: [{ text: '沒問題', next: 'complete' }],
+            npcText: '太好了！謝謝你！隨便買一份就可以了，我不挑。',
+            options: [
+              { text: '好的，我馬上回來', next: 'complete' },
+              { text: '沒問題，等我一下', next: 'complete' },
+            ],
           },
         ]
       },

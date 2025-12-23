@@ -10,8 +10,9 @@ datasource db {
 model User {
   id        String   @id @default(uuid())
   email     String   @unique
-  password  String
+  password  String?  // 改為可選，因為 OAuth 使用者沒有密碼
   name      String?
+  image     String?  // OAuth 使用者的頭像
   createdAt DateTime @default(now())
   games     Game[]
 }

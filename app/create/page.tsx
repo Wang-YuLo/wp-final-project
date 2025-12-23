@@ -1,7 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { useRouter } from 'next/navigation'
 import { z } from 'zod'
@@ -19,6 +19,14 @@ type CreateGameFormValues = z.infer<typeof createSchema>
 export default function CreateGamePage() {
   const router = useRouter()
   const [formError, setFormError] = useState<string | null>(null)
+  const [createdGame, setCreatedGame] = useState<{ slug: string; recipientName: string } | null>(null)
+  const [downloadingPDF, setDownloadingPDF] = useState<string | null>(null)
+
+  // #region agent log
+  useEffect(() => {
+    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'create/page.tsx:19',message:'Create page mounted',data:{pathname:window.location.pathname},timestamp:Date.now(),sessionId:'debug-session',runId:'create-page-test',hypothesisId:'D'})}).catch(()=>{});
+  }, []);
+  // #endregion
 
   const {
     register,
@@ -35,6 +43,35 @@ export default function CreateGamePage() {
       sceneImageUrl: '',
     },
   })
+
+  const downloadPDF = async (type: 'setup' | 'game') => {
+    if (!createdGame) return
+
+    try {
+      setDownloadingPDF(type)
+      const response = await fetch(`/api/games/${createdGame.slug}/pdf?type=${type}`)
+      
+      if (!response.ok) {
+        throw new Error('下載 PDF 失敗')
+      }
+
+      const blob = await response.blob()
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = type === 'setup' 
+        ? `佈置指南-${createdGame.recipientName}.pdf`
+        : `遊戲任務書-${createdGame.recipientName}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      window.URL.revokeObjectURL(url)
+      document.body.removeChild(a)
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : '下載 PDF 失敗')
+    } finally {
+      setDownloadingPDF(null)
+    }
+  }
 
   const onSubmit = async (values: CreateGameFormValues) => {
     try {
@@ -58,12 +95,64 @@ export default function CreateGamePage() {
         return
       }
 
+      // 儲存建立的遊戲資訊，顯示下載選項
+      setCreatedGame({
+        slug: result.slug,
+        recipientName: result.recipientName,
+      })
       reset()
-      router.push('/dashboard')
-      router.refresh()
     } catch (error) {
       setFormError(error instanceof Error ? error.message : '建立 Game 失敗')
     }
+  }
+
+  // 如果遊戲已建立，顯示成功訊息和下載選項
+  if (createdGame) {
+    return (
+      <div className="form-panel">
+        <div className="form-panel__header">
+          <h1 className="form-panel__title">遊戲建立成功！</h1>
+          <p className="form-panel__subtitle">
+            給 {createdGame.recipientName} 的遊戲已建立完成。現在可以下載 PDF 文件。
+          </p>
+        </div>
+
+        <div className="form" style={{ marginTop: '2rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <button
+              className="form__submit"
+              type="button"
+              onClick={() => downloadPDF('setup')}
+              disabled={!!downloadingPDF}
+            >
+              {downloadingPDF === 'setup' ? '下載中...' : '📋 下載佈置指南 PDF'}
+            </button>
+
+            <button
+              className="form__submit"
+              type="button"
+              onClick={() => downloadPDF('game')}
+              disabled={!!downloadingPDF}
+            >
+              {downloadingPDF === 'game' ? '下載中...' : '📖 下載遊戲任務書 PDF'}
+            </button>
+
+            <button
+              className="form__ghost-button"
+              type="button"
+              onClick={() => {
+                router.push('/dashboard')
+                router.refresh()
+              }}
+            >
+              前往 Dashboard
+            </button>
+          </div>
+
+          {formError && <div className="form__alert" style={{ marginTop: '1rem' }}>{formError}</div>}
+        </div>
+      </div>
+    )
   }
 
   return (
