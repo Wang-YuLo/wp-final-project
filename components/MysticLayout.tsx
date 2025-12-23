@@ -115,13 +115,7 @@ export default function MysticLayout({ children }: MysticLayoutProps) {
                 href="/login"
                 className={pathname === '/login' ? 'mystic-nav__link active' : 'mystic-nav__link'}
               >
-                登入
-              </Link>
-              <Link
-                href="/register"
-                className={pathname === '/register' ? 'mystic-nav__link active' : 'mystic-nav__link'}
-              >
-                註冊
+                登入 / 註冊
               </Link>
             </>
           )}

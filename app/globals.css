@@ -386,23 +386,39 @@ button:focus-visible {
   backdrop-filter: blur(14px);
 }
 
+.form-panel__header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+@media (max-width: 640px) {
+  .form-panel__header {
+    margin-bottom: 1.5rem;
+  }
+}
+
 .form-panel__title {
   font-size: clamp(1.75rem, 3vw, 2.1rem);
+  margin-bottom: 0.5rem;
 }
 
 .form-panel__subtitle {
   max-width: 32rem;
+  margin: 0 auto;
+  color: rgba(244, 243, 255, 0.7);
+  font-size: 0.95rem;
 }
 
 .form-panel__footer {
   text-align: center;
   margin: 2rem 0 0;
+  color: rgba(244, 243, 255, 0.7);
+  font-size: 0.9rem;
 }
 
 .form {
   display: grid;
-  gap: 1.2rem;
-  margin-top: 1.5rem;
+  gap: 1.25rem;
 }
 
 .form__field {
@@ -451,6 +467,43 @@ button:focus-visible {
   color: #b6ffe1;
 }
 
+.form__info {
+  background: rgba(178, 135, 255, 0.1);
+  border: 1px solid rgba(178, 135, 255, 0.3);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  color: #d6c2ff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.form__info p {
+  margin: 0;
+}
+
+.form__info strong {
+  color: #f7a9ff;
+  font-weight: 600;
+}
+
+.form__link {
+  background: none;
+  border: none;
+  color: #d6c2ff;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 0;
+  transition: color 0.2s ease;
+}
+
+.form__link:hover {
+  color: #f7a9ff;
+}
+
 .form__submit {
   margin-top: 0.5rem;
   color: #130819;
@@ -475,65 +528,93 @@ button:focus-visible {
   box-shadow: none;
 }
 
-.form__submit--google {
+/* OAuth 登入區塊 */
+.form-oauth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 640px) {
+  .form-oauth {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+}
+
+.form-oauth__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  border: 1px solid;
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  background: transparent;
+}
+
+.form-oauth__button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.form-oauth__icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.form-oauth__button--google {
   background: #ffffff;
   color: #3c4043;
-  border: 1px solid #dadce0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-top: 1rem;
+  border-color: rgba(218, 220, 224, 0.8);
 }
 
-.form__submit--google:hover {
+.form-oauth__button--google:hover:not(:disabled) {
   background: #f8f9fa;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-color: rgba(218, 220, 224, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
 }
 
-.form__google-icon {
-  flex-shrink: 0;
-}
-
-.form__submit--github {
+.form-oauth__button--github {
   background: #24292e;
   color: #ffffff;
-  border: 1px solid #24292e;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
+  border-color: #24292e;
 }
 
-.form__submit--github:hover {
+.form-oauth__button--github:hover:not(:disabled) {
   background: #2f363d;
   border-color: #2f363d;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-}
-
-.form__github-icon {
-  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  transform: translateY(-1px);
 }
 
 .form__divider {
   display: flex;
   align-items: center;
   text-align: center;
-  margin: 1.5rem 0;
-  color: rgba(244, 243, 255, 0.6);
-  font-size: 0.9rem;
+  margin: 1.75rem 0;
+  color: rgba(244, 243, 255, 0.5);
+  font-size: 0.85rem;
+  font-weight: 500;
 }
 
 .form__divider::before,
 .form__divider::after {
   content: '';
   flex: 1;
-  border-bottom: 1px solid rgba(143, 118, 255, 0.2);
+  border-bottom: 1px solid rgba(143, 118, 255, 0.15);
 }
 
 .form__divider span {
-  padding: 0 1rem;
+  padding: 0 1.25rem;
+  white-space: nowrap;
 }
 
 .form__ghost-button {
@@ -603,7 +684,7 @@ button:focus-visible {
   padding: 1.75rem;
   border: 1px solid rgba(173, 148, 255, 0.22);
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .board-card::before {
@@ -613,10 +694,24 @@ button:focus-visible {
   background: linear-gradient(135deg, rgba(161, 130, 255, 0.2), transparent 65%);
   opacity: 0;
   transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .board-card:hover::before {
   opacity: 1;
+}
+
+.board-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.board-card button,
+.board-card a {
+  position: relative;
+  z-index: 10 !important;
+  pointer-events: auto !important;
 }
 
 .board-card__meta {
@@ -891,6 +986,33 @@ button:focus-visible {
 
   .demo-game__map-locations {
     grid-template-columns: 1fr;
+  }
+
+  .form-panel {
+    padding: 1.5rem;
+    border-radius: 20px;
+  }
+
+  .form-panel__header {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-panel__title {
+    font-size: 1.5rem;
+  }
+
+  .form-oauth {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  .form-oauth__button {
+    padding: 0.75rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  .form-oauth__button span {
+    font-size: 0.85rem;
   }
 }
 
