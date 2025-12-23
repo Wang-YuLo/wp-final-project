@@ -29,7 +29,7 @@ function LoginForm() {
     // 只在初次載入且已經登入時導向，避免與登入流程衝突
     // 使用 ref 來追蹤是否已經處理過導向，避免重複導向
     if (status === 'authenticated' && session?.user && !hasRedirectedRef.current) {
-      hasRedirectedRef.current = true // 標記已經處理過
+      // hasRedirectedRef.current = true // 標記已經處理過
       // 使用 window.location.href 確保完整重新載入，特別是在生產環境
       // 但先等待一小段時間，確保 session 完全建立
       const timer = setTimeout(() => {
