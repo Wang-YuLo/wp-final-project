@@ -108,10 +108,12 @@ export default function DashboardPage() {
     // 只有當 session 存在時才 fetch games
     async function fetchGames() {
       try {
-        const response = await fetch('/api/games')
+        const response = await fetch('/api/games', {
+          credentials: 'include', // 確保包含 cookies
+        })
         
         // 如果未授權，導向登入頁面
-        if (response.status === 500) {
+        if (response.status === 401) {
           // 使用 window.location 確保完整重新載入，避免循環
           window.location.href = '/login'
           setLoading(false)
@@ -123,6 +125,10 @@ export default function DashboardPage() {
           setGames(data)
         } else {
           console.error('取得遊戲列表失敗:', response.status, response.statusText)
+          // 如果是 500 錯誤，可能是伺服器問題，不導向登入頁面
+          if (response.status === 500) {
+            console.error('伺服器錯誤，請稍後再試')
+          }
         }
       } catch (error) {
         console.error('取得遊戲列表失敗:', error)
@@ -131,10 +137,11 @@ export default function DashboardPage() {
       }
     }
 
-    if (session) {
+    // 只有當 session 存在且 status 為 authenticated 時才 fetch games
+    if (status === 'authenticated' && session) {
       fetchGames()
-    } else {
-      // 如果 session 不存在但 status 不是 loading，可能是未登入
+    } else if (status === 'unauthenticated') {
+      // 如果確定未登入，停止載入
       setLoading(false)
     }
   }, [session, status])

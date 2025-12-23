@@ -29,12 +29,11 @@ function LoginForm() {
     // 只在初次載入且已經登入時導向，避免與登入流程衝突
     // 使用 ref 來追蹤是否已經處理過導向，避免重複導向
     if (status === 'authenticated' && session?.user && !hasRedirectedRef.current) {
-      // hasRedirectedRef.current = true // 標記已經處理過
-      // 使用 window.location.href 確保完整重新載入，特別是在生產環境
-      // 但先等待一小段時間，確保 session 完全建立
+      hasRedirectedRef.current = true // 標記已經處理過
+      // 等待一小段時間確保 session 完全建立，然後導向 dashboard
       const timer = setTimeout(() => {
         window.location.href = '/dashboard'
-      }, 300)
+      }, 500)
       return () => clearTimeout(timer)
     }
   }, [status, session])
@@ -111,19 +110,30 @@ function LoginForm() {
 
       // 登入成功，更新 session 並導向 dashboard
       // 強制更新 session
-
       await update()
-      console.log('update session')
-      // 等待更長時間確保 cookie 已設定（特別是在生產環境）
+      
+      // 等待確保 cookie 已設定（特別是在生產環境）
       // 這可以避免導向時 middleware 還讀不到 token 的問題
-      // 增加等待時間到 1000ms，確保 cookie 完全寫入瀏覽器
-      await new Promise(resolve => setTimeout(resolve, 1000))
-      console.log('wait 1000ms')
-      // 使用 window.location.href 強制完整重新載入
-      // 這確保 session cookie 完全設定，中間件能正確讀取 token
-      // 特別是在生產環境，這能避免 SPA 路由導向的問題
-      window.location.href = '/dashboard'
-      console.log('redirect to dashboard')
+      // 等待時間設為 1500ms，確保 cookie 完全寫入瀏覽器
+      await new Promise(resolve => setTimeout(resolve, 1500))
+      
+      // 再次確認 session 狀態，確保 session 已完全建立
+      // 如果 session 仍然不存在，可能是 cookie 設定失敗
+      const sessionCheck = await fetch('/api/auth/session', {
+        credentials: 'include',
+      }).then(res => res.json()).catch(() => null)
+      
+      if (sessionCheck?.user) {
+        // 使用 window.location.href 強制完整重新載入
+        // 這確保 session cookie 完全設定，中間件能正確讀取 token
+        // 特別是在生產環境，這能避免 SPA 路由導向的問題
+        window.location.href = '/dashboard'
+      } else {
+        // 如果 session 不存在，可能是 cookie 設定失敗
+        // 等待更長時間後再試一次
+        await new Promise(resolve => setTimeout(resolve, 1000))
+        window.location.href = '/dashboard'
+      }
     } catch (error) {
       console.log('error', error)
       console.error('登入錯誤:', error)

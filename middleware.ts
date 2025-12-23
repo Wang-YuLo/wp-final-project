@@ -48,7 +48,9 @@ export async function middleware(request: NextRequest) {
 
     // 如果未登入，導向登入頁面
     if (!token) {
-      return NextResponse.redirect(new URL('/login', request.url))
+      // 使用 307 臨時重定向（NextResponse.redirect 的預設行為）
+      // 這確保瀏覽器會保留原始請求方法
+      return NextResponse.redirect(new URL('/login', request.url), { status: 307 })
     }
 
     // 已登入，允許通過
@@ -60,7 +62,7 @@ export async function middleware(request: NextRequest) {
       console.error('Middleware token verification error:', error)
     }
     
-    return NextResponse.redirect(new URL('/login', request.url))
+    return NextResponse.redirect(new URL('/login', request.url), { status: 307 })
   }
 }
 
