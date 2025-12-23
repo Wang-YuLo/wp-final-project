@@ -18,25 +18,15 @@ type LoginFormValues = z.infer<typeof loginSchema>
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { data: session, status, update } = useSession()
+  const { data: session, status } = useSession()
   const fromRegister = searchParams.get('fromRegister') === 'true'
   const oauthError = searchParams.get('error')
   const [formError, setFormError] = useState<string | null>(null)
 
   // 如果已經登入，導向 dashboard
   useEffect(() => {
-    // #region agent log
-    if (process.env.NODE_ENV === 'development') {
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:27',message:'Session status check',data:{status,hasSession:!!session,hasUser:!!session?.user,userId:session?.user?.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'E'})}).catch(()=>{});
-    }
-    // #endregion
     if (status === 'authenticated' && session?.user) {
       const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
-      // #region agent log
-      if (process.env.NODE_ENV === 'development') {
-        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:30',message:'Redirecting authenticated user',data:{callbackUrl,userId:session.user.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'E'})}).catch(()=>{});
-      }
-      // #endregion
       router.push(callbackUrl)
     }
   }, [status, session, router, searchParams])
@@ -94,100 +84,32 @@ function LoginForm() {
   const onSubmit = async (data: LoginFormValues) => {
     try {
       setFormError(null)
-      
-      // #region agent log
-      if (process.env.NODE_ENV === 'development') {
-        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:50',message:'Login form submitted',data:{email:data.email,hasPassword:!!data.password},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
-      }
-      // #endregion
 
-      // 先檢查帳號是否存在並驗證密碼（使用自訂 API）
-      const checkResponse = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: data.email,
-          password: data.password,
-        }),
-      })
-
-      const checkResult = await checkResponse.json()
-
-      // #region agent log
-      if (process.env.NODE_ENV === 'development') {
-        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:65',message:'Login check response',data:{ok:checkResponse.ok,error:checkResult.error,status:checkResponse.status},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
-      }
-      // #endregion
-
-      if (!checkResponse.ok) {
-        // 處理錯誤
-        if (checkResult.error === 'USER_NOT_FOUND') {
-          setFormError(checkResult.message || '此 Email 尚未註冊，請先註冊帳號')
-        } else if (checkResult.error === 'INVALID_PASSWORD') {
-          setFormError(checkResult.message || '密碼錯誤')
-        } else if (checkResult.error === 'OAUTH_USER') {
-          setFormError(checkResult.message || '此帳號使用第三方登入，請使用 Google 或 GitHub 登入')
-        } else {
-          setFormError(checkResult.message || '登入失敗，請再試一次')
-        }
-        return
-      }
-
-      // 帳號和密碼驗證通過，使用 NextAuth 的 signIn 建立 session
-      // #region agent log
-      if (process.env.NODE_ENV === 'development') {
-        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:80',message:'Calling NextAuth signIn',data:{email:data.email},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
-      }
-      // #endregion
-
+      // 直接使用 NextAuth 的 signIn 進行登入
       const signInResult = await signIn('credentials', {
-        email: data.email,
+        email: data.email.trim().toLowerCase(),
         password: data.password,
         redirect: false,
       })
 
-      // #region agent log
-      if (process.env.NODE_ENV === 'development') {
-        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:87',message:'NextAuth signIn result',data:{hasError:!!signInResult?.error,error:signInResult?.error,ok:signInResult?.ok,status:signInResult?.status},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
-      }
-      // #endregion
-
+      // 處理登入結果
       if (signInResult?.error) {
-        // 如果 signIn 失敗，可能是 session 建立問題，但我們已經驗證過密碼了
-        // 嘗試重新整理頁面來觸發 session 更新
-        setFormError('登入驗證成功，但 session 建立失敗，請重新整理頁面')
-        setTimeout(() => {
-          router.refresh()
-        }, 1000)
+        // NextAuth 返回錯誤（通常是 'CredentialsSignin'）
+        // 由於 NextAuth 的限制，我們無法直接獲取詳細錯誤訊息
+        // 顯示通用錯誤訊息
+        setFormError('帳號或密碼錯誤，請檢查後再試')
         return
       }
 
-      // 登入成功，強制更新 session 然後導向
-      // #region agent log
-      if (process.env.NODE_ENV === 'development') {
-        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:95',message:'Login successful, updating session',data:{email:data.email},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
-      }
-      // #endregion
-
-      // 強制更新 session（確保 session 狀態是最新的）
-      await update()
-      
+      // 登入成功，更新 session 並導向
       const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
-      // #region agent log
-      if (process.env.NODE_ENV === 'development') {
-        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:157',message:'Redirecting after login',data:{callbackUrl,currentPath:window.location.pathname},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'B'})}).catch(()=>{});
-      }
-      // #endregion
       
-      // 使用 window.location.href 強制完整頁面重新載入，確保 session 正確載入
-      window.location.href = callbackUrl
+      // 使用 router.push 和 refresh 來更新 session
+      router.push(callbackUrl)
+      router.refresh()
     } catch (error) {
-      // #region agent log
-      if (process.env.NODE_ENV === 'development') {
-        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:100',message:'Login error',data:{error:error instanceof Error?error.message:String(error)},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
-      }
-      // #endregion
-      setFormError(error instanceof Error ? error.message : '登入失敗，請再試一次')
+      console.error('登入錯誤:', error)
+      setFormError('登入失敗，請稍後再試')
     }
   }
 

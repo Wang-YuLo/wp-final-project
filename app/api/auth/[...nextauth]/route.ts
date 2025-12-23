@@ -41,86 +41,52 @@ const authConfig = {
         password: { label: 'Password', type: 'password' },
       },
       async authorize(credentials) {
-        // #region agent log
-        if (process.env.NODE_ENV === 'development') {
-          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:14',message:'Authorize function called',data:{hasEmail:!!credentials?.email,hasPassword:!!credentials?.password},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
-        }
-        // #endregion
-        if (!credentials?.email || !credentials?.password) {
-          // #region agent log
-          if (process.env.NODE_ENV === 'development') {
-            fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:16',message:'Missing credentials',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+        try {
+          // 驗證輸入
+          if (!credentials?.email || !credentials?.password) {
+            throw new Error('MISSING_CREDENTIALS')
           }
-          // #endregion
+
+          const email = (credentials.email as string).trim().toLowerCase()
+          const password = credentials.password as string
+
+          // 查詢使用者
+          const user = await prisma.user.findUnique({
+            where: { email },
+          })
+
+          // 檢查帳號是否存在
+          if (!user) {
+            throw new Error('USER_NOT_FOUND')
+          }
+
+          // 檢查使用者是否有密碼（OAuth 使用者沒有密碼）
+          if (!user.password) {
+            throw new Error('OAUTH_USER')
+          }
+
+          // 驗證密碼
+          const isPasswordValid = await bcrypt.compare(password, user.password)
+
+          if (!isPasswordValid) {
+            throw new Error('INVALID_PASSWORD')
+          }
+
+          // 認證成功，回傳使用者資訊
+          return {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+          }
+        } catch (error) {
+          // 如果是我們自訂的錯誤，直接 throw（NextAuth 會處理）
+          if (error instanceof Error && ['MISSING_CREDENTIALS', 'USER_NOT_FOUND', 'OAUTH_USER', 'INVALID_PASSWORD'].includes(error.message)) {
+            throw error
+          }
+          // 其他錯誤（如資料庫錯誤），記錄並返回 null
+          console.error('登入認證錯誤:', error)
           return null
         }
-
-        const email = credentials.email as string
-        const password = credentials.password as string
-        // #region agent log
-        if (process.env.NODE_ENV === 'development') {
-          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:21',message:'Credentials extracted',data:{email,passwordLength:password.length},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
-        }
-        // #endregion
-
-        // 查詢使用者
-        const user = await prisma.user.findUnique({
-          where: { email },
-        })
-        // #region agent log
-        if (process.env.NODE_ENV === 'development') {
-          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:25',message:'User query result',data:{email,userFound:!!user,userId:user?.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
-        }
-        // #endregion
-
-        if (!user) {
-          // #region agent log
-          if (process.env.NODE_ENV === 'development') {
-            fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:29',message:'User not found',data:{email},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
-          }
-          // #endregion
-          return null
-        }
-
-        // 檢查使用者是否有密碼（OAuth 使用者沒有密碼）
-        if (!user.password) {
-          // #region agent log
-          if (process.env.NODE_ENV === 'development') {
-            fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:33',message:'User has no password (OAuth user)',data:{userId:user.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
-          }
-          // #endregion
-          return null
-        }
-
-        // 驗證密碼
-        const isPasswordValid = await bcrypt.compare(password, user.password)
-        // #region agent log
-        if (process.env.NODE_ENV === 'development') {
-          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:36',message:'Password validation result',data:{isPasswordValid,userId:user.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
-        }
-        // #endregion
-
-        if (!isPasswordValid) {
-          // #region agent log
-          if (process.env.NODE_ENV === 'development') {
-            fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:40',message:'Password invalid',data:{userId:user.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
-          }
-          // #endregion
-          return null
-        }
-
-        // 回傳使用者資訊（會儲存在 session 中）
-        const userInfo = {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-        }
-        // #region agent log
-        if (process.env.NODE_ENV === 'development') {
-          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:44',message:'Authorization successful',data:userInfo,timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
-        }
-        // #endregion
-        return userInfo
       },
     }),
   ],
@@ -130,7 +96,7 @@ const authConfig = {
   },
   pages: {
     signIn: '/login',
-    error: '/login?error=OAuthSignIn',
+    error: '/login',
   },
   debug: process.env.NODE_ENV === 'development', // 開發環境啟用除錯模式
   // 確保在生產環境中正確處理 session
