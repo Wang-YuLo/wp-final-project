@@ -7,11 +7,15 @@ import './globals.css'
 const geistSans = Geist({
   variable: '--font-geist-sans',
   subsets: ['latin'],
+  display: 'swap', // 優化字體載入
+  preload: true, // 明確啟用預載入
 })
 
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
+  display: 'swap', // 優化字體載入
+  preload: true, // 明確啟用預載入
 })
 
 export const metadata: Metadata = {

@@ -90,19 +90,28 @@ export async function POST(request: NextRequest) {
     )
 
     if (isCorrect) {
-      // 搜尋正確，標記任務二完成並解鎖道具
-      await prisma.gameProgress.update({
-        where: { id: gameProgressId },
-        data: {
-          currentTask: 3, // 任務二完成
-        },
-      })
-
       // 查詢對應的道具（itemNumber = 2）
       const item = await prisma.item.findFirst({
         where: {
           gameId: gameProgress.gameId,
           itemNumber: 2,
+        },
+      })
+
+      // 取得已收集的道具列表
+      const collectedItems = (gameProgress.collectedItems as string[]) || []
+      
+      // 如果道具尚未收集，自動加入
+      const updatedCollectedItems = item && !collectedItems.includes(item.id)
+        ? [...collectedItems, item.id]
+        : collectedItems
+
+      // 搜尋正確，標記任務二完成並自動收集道具
+      await prisma.gameProgress.update({
+        where: { id: gameProgressId },
+        data: {
+          currentTask: 3, // 任務二完成
+          collectedItems: updatedCollectedItems,
         },
       })
 

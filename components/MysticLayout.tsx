@@ -14,10 +14,11 @@ type MysticLayoutProps = {
 type GiftPhase = 'idle' | 'opening' | 'opened'
 
 export default function MysticLayout({ children }: MysticLayoutProps) {
-  const { data: session } = useSession()
+  const { data: session, status } = useSession()
   const pathname = usePathname()
   const router = useRouter()
-  const user = session?.user
+  // 確保只有在 session 存在且狀態為 authenticated 時才認為已登入
+  const user = status === 'authenticated' && session?.user ? session.user : null
 
   const [giftPhase, setGiftPhase] = useState<GiftPhase>('idle')
 
@@ -87,17 +88,31 @@ export default function MysticLayout({ children }: MysticLayoutProps) {
         <nav className="mystic-nav">
           {user ? (
             <>
-              <Link
+              <a
                 href="/dashboard"
+                onClick={(e) => {
+                  e.preventDefault()
+                  router.push('/dashboard')
+                }}
                 className={pathname === '/dashboard' ? 'mystic-nav__link active' : 'mystic-nav__link'}
               >
                 Dashboard
-              </Link>
-              <Link
+              </a>
+              <a
                 href="/create"
+                onClick={(e) => {
+                  e.preventDefault()
+                  router.push('/create')
+                }}
                 className={pathname === '/create' ? 'mystic-nav__link active' : 'mystic-nav__link'}
               >
                 建立 Game
+              </a>
+              <Link
+                href="/demo-game"
+                className={pathname === '/demo-game' ? 'mystic-nav__link active' : 'mystic-nav__link'}
+              >
+                試玩 Demo
               </Link>
               <button className="mystic-nav__button" onClick={handleLogout} type="button">
                 登出
@@ -115,13 +130,7 @@ export default function MysticLayout({ children }: MysticLayoutProps) {
                 href="/login"
                 className={pathname === '/login' ? 'mystic-nav__link active' : 'mystic-nav__link'}
               >
-                登入
-              </Link>
-              <Link
-                href="/register"
-                className={pathname === '/register' ? 'mystic-nav__link active' : 'mystic-nav__link'}
-              >
-                註冊
+                登入 / 註冊
               </Link>
             </>
           )}

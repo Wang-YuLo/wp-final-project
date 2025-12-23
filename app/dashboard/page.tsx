@@ -17,6 +17,66 @@ export default function DashboardPage() {
   const { data: session } = useSession()
   const [games, setGames] = useState<Game[]>([])
   const [loading, setLoading] = useState(true)
+  const [downloadingPDF, setDownloadingPDF] = useState<{ slug: string; type: string } | null>(null)
+
+  const downloadPDF = async (slug: string, type: 'setup' | 'game') => {
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:22',message:'downloadPDF called',data:{slug,type,downloadingPDFState:downloadingPDF},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+    // #endregion
+    try {
+      setDownloadingPDF({ slug, type })
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:25',message:'Fetching PDF',data:{url:`/api/games/${slug}/pdf?type=${type}`},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+      // #endregion
+      const response = await fetch(`/api/games/${slug}/pdf?type=${type}`)
+      
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:29',message:'PDF response received',data:{ok:response.ok,status:response.status,contentType:response.headers.get('content-type')},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+      // #endregion
+      
+      if (!response.ok) {
+        // 嘗試取得錯誤訊息
+        let errorMessage = '下載 PDF 失敗'
+        try {
+          const errorData = await response.json()
+          errorMessage = errorData.error || errorMessage
+          if (errorData.details) {
+            console.error('PDF 產生錯誤詳情:', errorData.details)
+          }
+        } catch {
+          // 如果無法解析 JSON，使用預設錯誤訊息
+        }
+        throw new Error(errorMessage)
+      }
+
+      const blob = await response.blob()
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:37',message:'Blob created, creating download',data:{blobSize:blob.size,blobType:blob.type},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+      // #endregion
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      const game = games.find((g) => g.slug === slug)
+      a.download = type === 'setup' 
+        ? `佈置指南-${game?.recipientName || slug}.pdf`
+        : `遊戲任務書-${game?.recipientName || slug}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      window.URL.revokeObjectURL(url)
+      document.body.removeChild(a)
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:46',message:'PDF download triggered',data:{filename:a.download},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+      // #endregion
+    } catch (error) {
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:48',message:'PDF download error',data:{error:error instanceof Error?error.message:String(error)},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'A'})}).catch(()=>{});
+      // #endregion
+      console.error('下載 PDF 失敗:', error)
+      alert('下載 PDF 失敗，請稍後再試')
+    } finally {
+      setDownloadingPDF(null)
+    }
+  }
 
   useEffect(() => {
     async function fetchGames() {
@@ -52,7 +112,15 @@ export default function DashboardPage() {
       <div className="board__header">
         <h1>歡迎回來，{session?.user?.name || '謎團成員'}！</h1>
         <p>這裡是你的謎團控制室，所有待啟動的 Game 都在這裡靜靜等待。</p>
-        <Link className="board__cta" href="/create">
+        <Link 
+          className="board__cta" 
+          href="/create"
+          onClick={(e) => {
+            // #region agent log
+            fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:115',message:'Create game link clicked',data:{hasSession:!!session,userId:session?.user?.id},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'D'})}).catch(()=>{});
+            // #endregion
+          }}
+        >
           建立新的 Game
         </Link>
       </div>
@@ -74,6 +142,65 @@ export default function DashboardPage() {
               </div>
               <h3>{game.recipientName} 的遊戲</h3>
               <p>{game.openingStory || '尚未設定開場故事'}</p>
+              
+              <div style={{ 
+                display: 'flex', 
+                gap: '0.75rem', 
+                marginTop: '1rem',
+                flexWrap: 'wrap',
+                position: 'relative',
+                zIndex: 10
+              }}>
+                <button
+                  className="form__ghost-button"
+                  type="button"
+                  onClick={(e) => {
+                    // #region agent log
+                    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:114',message:'Setup guide button clicked',data:{slug:game.slug,disabled:!!downloadingPDF && downloadingPDF.slug === game.slug,downloadingPDFState:downloadingPDF},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'B'})}).catch(()=>{});
+                    // #endregion
+                    e.preventDefault()
+                    e.stopPropagation()
+                    if (!downloadingPDF || downloadingPDF.slug !== game.slug) {
+                      downloadPDF(game.slug, 'setup')
+                    }
+                  }}
+                  disabled={!!downloadingPDF && downloadingPDF.slug === game.slug}
+                  style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', cursor: (!!downloadingPDF && downloadingPDF.slug === game.slug) ? 'not-allowed' : 'pointer' }}
+                >
+                  {downloadingPDF?.slug === game.slug && downloadingPDF?.type === 'setup' 
+                    ? '下載中...' 
+                    : '📋 佈置指南'}
+                </button>
+                
+                <button
+                  className="form__ghost-button"
+                  type="button"
+                  onClick={(e) => {
+                    // #region agent log
+                    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:126',message:'Game manual button clicked',data:{slug:game.slug,disabled:!!downloadingPDF && downloadingPDF.slug === game.slug,downloadingPDFState:downloadingPDF},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'B'})}).catch(()=>{});
+                    // #endregion
+                    e.preventDefault()
+                    e.stopPropagation()
+                    if (!downloadingPDF || downloadingPDF.slug !== game.slug) {
+                      downloadPDF(game.slug, 'game')
+                    }
+                  }}
+                  disabled={!!downloadingPDF && downloadingPDF.slug === game.slug}
+                  style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', cursor: (!!downloadingPDF && downloadingPDF.slug === game.slug) ? 'not-allowed' : 'pointer' }}
+                >
+                  {downloadingPDF?.slug === game.slug && downloadingPDF?.type === 'game' 
+                    ? '下載中...' 
+                    : '📖 遊戲任務書'}
+                </button>
+                
+                <Link
+                  href={`/play/${game.slug}`}
+                  className="form__ghost-button"
+                  style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', textDecoration: 'none' }}
+                >
+                  🎮 查看遊戲
+                </Link>
+              </div>
             </li>
           ))}
         </ul>
