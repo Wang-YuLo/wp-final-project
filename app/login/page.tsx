@@ -30,7 +30,8 @@ function LoginForm() {
     // 使用 ref 來追蹤是否已經處理過導向，避免重複導向
     if (status === 'authenticated' && session?.user && !hasRedirectedRef.current) {
       hasRedirectedRef.current = true // 標記已經處理過
-      const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
+      // const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
+      const callbackUrl = '/dashboard'
       // 使用 window.location.href 確保完整重新載入，特別是在生產環境
       // 但先等待一小段時間，確保 session 完全建立
       const timer = setTimeout(() => {
@@ -111,8 +112,8 @@ function LoginForm() {
       }
 
       // 登入成功，更新 session 並導向
-      const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
-      
+      // const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
+      const callbackUrl = '/dashboard'
       // 強制更新 session
       await update()
       
