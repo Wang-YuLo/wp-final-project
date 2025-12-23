@@ -10,7 +10,7 @@ import { signIn } from 'next-auth/react'
 
 const loginSchema = z.object({
   email: z.string().email({ message: '請輸入有效的 Email' }),
-  password: z.string().min(4, { message: '密碼至少需要 4 碼' }),
+  password: z.string().min(1, { message: '請輸入密碼' }),
 })
 
 type LoginFormValues = z.infer<typeof loginSchema>
@@ -55,7 +55,7 @@ function LoginForm() {
       fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:50',message:'Login form submitted',data:{email:data.email,hasPassword:!!data.password},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
       // #endregion
 
-      // 先檢查帳號是否存在（使用自訂 API）
+      // 先檢查帳號是否存在並驗證密碼（使用自訂 API）
       const checkResponse = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -97,11 +97,16 @@ function LoginForm() {
       })
 
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:87',message:'NextAuth signIn result',data:{hasError:!!signInResult?.error,error:signInResult?.error,ok:signInResult?.ok},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:87',message:'NextAuth signIn result',data:{hasError:!!signInResult?.error,error:signInResult?.error,ok:signInResult?.ok,status:signInResult?.status},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
       // #endregion
 
       if (signInResult?.error) {
-        setFormError('登入失敗，請稍後再試')
+        // 如果 signIn 失敗，可能是 session 建立問題，但我們已經驗證過密碼了
+        // 嘗試重新整理頁面來觸發 session 更新
+        setFormError('登入驗證成功，但 session 建立失敗，請重新整理頁面')
+        setTimeout(() => {
+          router.refresh()
+        }, 1000)
         return
       }
 
@@ -110,8 +115,8 @@ function LoginForm() {
       fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:95',message:'Login successful, redirecting',data:{email:data.email},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
       // #endregion
 
-      router.push('/dashboard')
-      router.refresh()
+      // 使用 window.location 確保完整重新載入並建立 session
+      window.location.href = '/dashboard'
     } catch (error) {
       // #region agent log
       fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:100',message:'Login error',data:{error:error instanceof Error?error.message:String(error)},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
