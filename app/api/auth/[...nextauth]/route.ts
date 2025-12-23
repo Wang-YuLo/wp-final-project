@@ -1,12 +1,15 @@
 import NextAuth from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
 import Google from 'next-auth/providers/google'
+import GitHub from 'next-auth/providers/github'
 import { prisma } from '@/lib/prisma'
 import * as bcrypt from 'bcryptjs'
 
 // 檢查環境變數是否設定
 const googleClientId = process.env.GOOGLE_CLIENT_ID
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET
+const githubClientId = process.env.GITHUB_CLIENT_ID
+const githubClientSecret = process.env.GITHUB_CLIENT_SECRET
 
 if (!googleClientId || !googleClientSecret) {
   console.warn('⚠️ Google OAuth 環境變數未設定：')
@@ -14,11 +17,21 @@ if (!googleClientId || !googleClientSecret) {
   console.warn('  GOOGLE_CLIENT_SECRET:', googleClientSecret ? '已設定' : '❌ 未設定')
 }
 
+if (!githubClientId || !githubClientSecret) {
+  console.warn('⚠️ GitHub OAuth 環境變數未設定：')
+  console.warn('  GITHUB_CLIENT_ID:', githubClientId ? '已設定' : '❌ 未設定')
+  console.warn('  GITHUB_CLIENT_SECRET:', githubClientSecret ? '已設定' : '❌ 未設定')
+}
+
 const authConfig = {
   providers: [
     Google({
       clientId: googleClientId || '',
       clientSecret: googleClientSecret || '',
+    }),
+    GitHub({
+      clientId: githubClientId || '',
+      clientSecret: githubClientSecret || '',
     }),
     Credentials({
       name: 'Credentials',
@@ -102,15 +115,15 @@ const authConfig = {
   debug: process.env.NODE_ENV === 'development', // 開發環境啟用除錯模式
   callbacks: {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    async signIn({ user, account, profile }: { user: any; account: any; profile?: any }) {
+    async signIn({ user, account, profile }: { user: any; account?: any; profile?: any }) {
       // #region agent log
       fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:94',message:'SignIn callback called',data:{provider:account?.provider,hasUser:!!user,hasEmail:!!user?.email},timestamp:Date.now(),sessionId:'debug-session',runId:'google-oauth-test',hypothesisId:'A'})}).catch(()=>{});
       // #endregion
-      // 如果是 Google OAuth 登入，檢查或建立使用者
-      if (account?.provider === 'google') {
+      // 如果是 OAuth 登入（Google 或 GitHub），檢查或建立使用者
+      if (account?.provider === 'google' || account?.provider === 'github') {
         try {
           // #region agent log
-          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:99',message:'Google OAuth signIn started',data:{email:user.email,name:user.name},timestamp:Date.now(),sessionId:'debug-session',runId:'google-oauth-test',hypothesisId:'A'})}).catch(()=>{});
+          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:99',message:'OAuth signIn started',data:{provider:account.provider,email:user.email,name:user.name},timestamp:Date.now(),sessionId:'debug-session',runId:'oauth-test',hypothesisId:'A'})}).catch(()=>{});
           // #endregion
           // 檢查使用者是否已存在
           let dbUser = await prisma.user.findUnique({
@@ -127,7 +140,7 @@ const authConfig = {
                 email: user.email!,
                 name: user.name || profile?.name || null,
                 image: user.image || profile?.picture || null,
-                password: null, // OAuth 使用者沒有密碼
+                // OAuth 使用者沒有密碼，不設定 password 欄位（使用 undefined）
               },
             })
           } else {
@@ -172,13 +185,13 @@ const authConfig = {
           // 將資料庫中的使用者 ID 加入 user 物件
           user.id = dbUser.id
           // #region agent log
-          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:125',message:'Google OAuth signIn successful',data:{userId:dbUser.id,email:dbUser.email},timestamp:Date.now(),sessionId:'debug-session',runId:'google-oauth-test',hypothesisId:'A'})}).catch(()=>{});
+          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:125',message:'OAuth signIn successful',data:{provider:account.provider,userId:dbUser.id,email:dbUser.email},timestamp:Date.now(),sessionId:'debug-session',runId:'oauth-test',hypothesisId:'A'})}).catch(()=>{});
           // #endregion
         } catch (error) {
           // #region agent log
-          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:128',message:'Google OAuth signIn error',data:{error:error instanceof Error?error.message:String(error),stack:error instanceof Error?error.stack:undefined},timestamp:Date.now(),sessionId:'debug-session',runId:'google-oauth-test',hypothesisId:'A'})}).catch(()=>{});
+          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:128',message:'OAuth signIn error',data:{provider:account.provider,error:error instanceof Error?error.message:String(error),stack:error instanceof Error?error.stack:undefined},timestamp:Date.now(),sessionId:'debug-session',runId:'oauth-test',hypothesisId:'A'})}).catch(()=>{});
           // #endregion
-          console.error('Google OAuth 登入錯誤:', error)
+          console.error(`${account.provider} OAuth 登入錯誤:`, error)
           return false
         }
       }

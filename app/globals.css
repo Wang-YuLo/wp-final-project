@@ -495,6 +495,27 @@ button:focus-visible {
   flex-shrink: 0;
 }
 
+.form__submit--github {
+  background: #24292e;
+  color: #ffffff;
+  border: 1px solid #24292e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.form__submit--github:hover {
+  background: #2f363d;
+  border-color: #2f363d;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.form__github-icon {
+  flex-shrink: 0;
+}
+
 .form__divider {
   display: flex;
   align-items: center;
