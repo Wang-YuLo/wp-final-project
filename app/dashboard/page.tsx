@@ -98,10 +98,10 @@ export default function DashboardPage() {
       return
     }
 
-    // 如果未登入，導向登入頁面（但使用 window.location 避免 SPA 路由問題）
+    // 如果未登入，導向登入頁面
     if (status === 'unauthenticated') {
       // 使用 window.location 確保完整重新載入，避免循環
-      window.location.href = '/login?callbackUrl=/dashboard'
+      window.location.href = '/login'
       return
     }
 
@@ -113,7 +113,7 @@ export default function DashboardPage() {
         // 如果未授權，導向登入頁面
         if (response.status === 401) {
           // 使用 window.location 確保完整重新載入，避免循環
-          window.location.href = '/login?callbackUrl=/dashboard'
+          window.location.href = '/login'
           setLoading(false)
           return
         }

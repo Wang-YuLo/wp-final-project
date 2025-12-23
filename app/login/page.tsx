@@ -24,22 +24,20 @@ function LoginForm() {
   const [formError, setFormError] = useState<string | null>(null)
   const hasRedirectedRef = useRef(false) // 追蹤是否已經處理過導向
 
-  // 如果已經登入，導向 dashboard（但只在初次載入時檢查，避免與登入流程衝突）
+  // 如果已經登入，導向 dashboard
   useEffect(() => {
     // 只在初次載入且已經登入時導向，避免與登入流程衝突
     // 使用 ref 來追蹤是否已經處理過導向，避免重複導向
     if (status === 'authenticated' && session?.user && !hasRedirectedRef.current) {
       hasRedirectedRef.current = true // 標記已經處理過
-      // const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
-      const callbackUrl = '/dashboard'
       // 使用 window.location.href 確保完整重新載入，特別是在生產環境
       // 但先等待一小段時間，確保 session 完全建立
       const timer = setTimeout(() => {
-        window.location.href = callbackUrl
+        window.location.href = '/dashboard'
       }, 300)
       return () => clearTimeout(timer)
     }
-  }, [status, session, searchParams])
+  }, [status, session])
 
   // 檢查是否有 OAuth 錯誤
   useEffect(() => {
@@ -111,9 +109,7 @@ function LoginForm() {
         return
       }
 
-      // 登入成功，更新 session 並導向
-      // const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
-      const callbackUrl = '/dashboard'
+      // 登入成功，更新 session 並導向 dashboard
       // 強制更新 session
       await update()
       
@@ -125,8 +121,7 @@ function LoginForm() {
       // 使用 window.location.href 強制完整重新載入
       // 這確保 session cookie 完全設定，中間件能正確讀取 token
       // 特別是在生產環境，這能避免 SPA 路由導向的問題
-      // 使用完整的 URL 確保正確導向
-      window.location.href = callbackUrl
+      window.location.href = '/dashboard'
     } catch (error) {
       console.error('登入錯誤:', error)
       setFormError('登入失敗，請稍後再試')
@@ -137,7 +132,7 @@ function LoginForm() {
   const handleGoogleSignIn = async () => {
     try {
       setFormError(null)
-      await signIn('google', { callbackUrl: '/dashboard' })
+      await signIn('google', { redirect: true, callbackUrl: '/dashboard' })
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'Google 登入失敗，請再試一次')
     }
@@ -146,7 +141,7 @@ function LoginForm() {
   const handleGitHubSignIn = async () => {
     try {
       setFormError(null)
-      await signIn('github', { callbackUrl: '/dashboard' })
+      await signIn('github', { redirect: true, callbackUrl: '/dashboard' })
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'GitHub 登入失敗，請再試一次')
     }

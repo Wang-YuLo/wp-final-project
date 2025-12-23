@@ -48,10 +48,7 @@ export async function middleware(request: NextRequest) {
 
     // 如果未登入，導向登入頁面
     if (!token) {
-      const loginUrl = new URL('/login', request.url)
-      // 儲存原本要前往的 URL，登入後可以導向回來
-      loginUrl.searchParams.set('callbackUrl', pathname)
-      return NextResponse.redirect(loginUrl)
+      return NextResponse.redirect(new URL('/login', request.url))
     }
 
     // 已登入，允許通過
@@ -63,9 +60,7 @@ export async function middleware(request: NextRequest) {
       console.error('Middleware token verification error:', error)
     }
     
-    const loginUrl = new URL('/login', request.url)
-    loginUrl.searchParams.set('callbackUrl', pathname)
-    return NextResponse.redirect(loginUrl)
+    return NextResponse.redirect(new URL('/login', request.url))
   }
 }
 
