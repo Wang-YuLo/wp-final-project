@@ -17,6 +17,7 @@ export async function middleware(request: NextRequest) {
     '/dashboard',
     '/create',
     '/game',
+    '/admin',
   ]
 
   // 檢查是否為需要保護的路由

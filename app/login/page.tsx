@@ -18,7 +18,7 @@ type LoginFormValues = z.infer<typeof loginSchema>
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { data: session, status } = useSession()
+  const { data: session, status, update } = useSession()
   const fromRegister = searchParams.get('fromRegister') === 'true'
   const oauthError = searchParams.get('error')
   const [formError, setFormError] = useState<string | null>(null)
@@ -50,6 +50,19 @@ function LoginForm() {
     }
   }, [oauthError])
 
+  // 所有 hooks 必須在 early return 之前調用
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  })
+
   // 如果正在載入 session，顯示載入畫面
   if (status === 'loading') {
     return (
@@ -73,18 +86,6 @@ function LoginForm() {
       </div>
     )
   }
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<LoginFormValues>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: '',
-      password: '',
-    },
-  })
 
   const onSubmit = async (data: LoginFormValues) => {
     try {
@@ -149,24 +150,21 @@ function LoginForm() {
         return
       }
 
-      // 登入成功，使用 router.push 導向（更可靠）
+      // 登入成功，強制更新 session 然後導向
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:95',message:'Login successful, redirecting',data:{email:data.email},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:95',message:'Login successful, updating session',data:{email:data.email},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
       // #endregion
 
-      // 重新整理 session
-      router.refresh()
+      // 強制更新 session（確保 session 狀態是最新的）
+      await update()
       
-      // 使用 router.push 導向（比 window.location.href 更可靠）
       const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
       // #region agent log
       fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:157',message:'Redirecting after login',data:{callbackUrl,currentPath:window.location.pathname},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'B'})}).catch(()=>{});
       // #endregion
       
-      // 使用 router.push 而不是 window.location.href，這樣可以保持 SPA 導向
-      setTimeout(() => {
-        router.push(callbackUrl)
-      }, 300)
+      // 使用 window.location.href 強制完整頁面重新載入，確保 session 正確載入
+      window.location.href = callbackUrl
     } catch (error) {
       // #region agent log
       fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:100',message:'Login error',data:{error:error instanceof Error?error.message:String(error)},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
