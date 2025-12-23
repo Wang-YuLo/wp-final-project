@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { z } from 'zod'
-import { signIn } from 'next-auth/react'
+import { signIn, useSession } from 'next-auth/react'
 
 const loginSchema = z.object({
   email: z.string().email({ message: '請輸入有效的 Email' }),
@@ -18,9 +18,18 @@ type LoginFormValues = z.infer<typeof loginSchema>
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { data: session, status } = useSession()
   const fromRegister = searchParams.get('fromRegister') === 'true'
   const oauthError = searchParams.get('error')
   const [formError, setFormError] = useState<string | null>(null)
+
+  // 如果已經登入，導向 dashboard
+  useEffect(() => {
+    if (status === 'authenticated' && session?.user) {
+      const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
+      router.push(callbackUrl)
+    }
+  }, [status, session, router, searchParams])
 
   // 檢查是否有 OAuth 錯誤
   useEffect(() => {
@@ -34,6 +43,30 @@ function LoginForm() {
       }
     }
   }, [oauthError])
+
+  // 如果正在載入 session，顯示載入畫面
+  if (status === 'loading') {
+    return (
+      <div className="form-panel">
+        <div className="route-loader">
+          <div className="route-loader__orb" />
+          <p>檢查登入狀態...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // 如果已經登入，顯示載入畫面（正在導向）
+  if (status === 'authenticated' && session?.user) {
+    return (
+      <div className="form-panel">
+        <div className="route-loader">
+          <div className="route-loader__orb" />
+          <p>登入成功，正在導向...</p>
+        </div>
+      </div>
+    )
+  }
 
   const {
     register,
@@ -110,13 +143,19 @@ function LoginForm() {
         return
       }
 
-      // 登入成功，導向 dashboard
+      // 登入成功，等待 session 更新後再導向
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:95',message:'Login successful, redirecting',data:{email:data.email},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:95',message:'Login successful, waiting for session update',data:{email:data.email},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
       // #endregion
 
-      // 使用 window.location 確保完整重新載入並建立 session
-      window.location.href = '/dashboard'
+      // 重新整理 session 並等待更新
+      router.refresh()
+      
+      // 等待一下讓 session 建立，然後導向
+      setTimeout(() => {
+        const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
+        window.location.href = callbackUrl
+      }, 500)
     } catch (error) {
       // #region agent log
       fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:100',message:'Login error',data:{error:error instanceof Error?error.message:String(error)},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});

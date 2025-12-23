@@ -88,18 +88,26 @@ export default function MysticLayout({ children }: MysticLayoutProps) {
         <nav className="mystic-nav">
           {user ? (
             <>
-              <Link
+              <a
                 href="/dashboard"
+                onClick={(e) => {
+                  e.preventDefault()
+                  router.push('/dashboard')
+                }}
                 className={pathname === '/dashboard' ? 'mystic-nav__link active' : 'mystic-nav__link'}
               >
                 Dashboard
-              </Link>
-              <Link
+              </a>
+              <a
                 href="/create"
+                onClick={(e) => {
+                  e.preventDefault()
+                  router.push('/create')
+                }}
                 className={pathname === '/create' ? 'mystic-nav__link active' : 'mystic-nav__link'}
               >
                 建立 Game
-              </Link>
+              </a>
               <Link
                 href="/demo-game"
                 className={pathname === '/demo-game' ? 'mystic-nav__link active' : 'mystic-nav__link'}

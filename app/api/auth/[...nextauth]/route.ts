@@ -24,6 +24,7 @@ if (!githubClientId || !githubClientSecret) {
 }
 
 const authConfig = {
+  trustHost: true, // 信任主機（生產環境需要）
   providers: [
     Google({
       clientId: googleClientId || '',
@@ -107,12 +108,15 @@ const authConfig = {
   ],
   session: {
     strategy: 'jwt' as const,
+    maxAge: 30 * 24 * 60 * 60, // 30 天
   },
   pages: {
     signIn: '/login',
     error: '/login?error=OAuthSignIn',
   },
   debug: process.env.NODE_ENV === 'development', // 開發環境啟用除錯模式
+  // 確保在生產環境中正確處理 session
+  useSecureCookies: process.env.NODE_ENV === 'production',
   callbacks: {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     async signIn({ user, account, profile }: { user: any; account?: any; profile?: any }) {
