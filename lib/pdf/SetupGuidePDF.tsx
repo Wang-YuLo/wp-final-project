@@ -155,8 +155,10 @@ export function SetupGuidePDF({ game, tasks, items, qrCodeBase64 }: SetupGuidePD
     day: 'numeric',
   })
 
-  // 取得所有唯一的地點
-  const locations = Array.from(new Set(tasks.map((task) => task.location)))
+  // 取得所有唯一的地點（如果沒有任務，回傳空陣列）
+  const locations = tasks.length > 0 
+    ? Array.from(new Set(tasks.map((task) => task.location)))
+    : []
 
   return (
     <Document>
@@ -177,7 +179,8 @@ export function SetupGuidePDF({ game, tasks, items, qrCodeBase64 }: SetupGuidePD
             以下是各個地點需要準備的物品和佈置建議。請按照說明準備場景，確保玩家能夠順利進行遊戲。
           </Text>
 
-          {locations.map((location, index) => {
+          {locations.length > 0 ? (
+            locations.map((location, index) => {
             const locationTasks = tasks.filter((task) => task.location === location)
             return (
               <View key={index} style={styles.locationCard}>
@@ -202,7 +205,12 @@ export function SetupGuidePDF({ game, tasks, items, qrCodeBase64 }: SetupGuidePD
                 ))}
               </View>
             )
-          })}
+          })
+          ) : (
+            <Text style={styles.sectionContent}>
+              目前尚未設定任務，請先建立任務後再下載佈置指南。
+            </Text>
+          )}
         </View>
       </Page>
 
@@ -214,7 +222,8 @@ export function SetupGuidePDF({ game, tasks, items, qrCodeBase64 }: SetupGuidePD
             以下是遊戲中需要的三個道具。請按照說明準備實體道具，並放置在對應的地點。
           </Text>
 
-          {items
+          {items.length > 0 ? (
+            items
             .sort((a, b) => a.itemNumber - b.itemNumber)
             .map((item) => (
               <View key={item.itemNumber} style={styles.itemCard}>
@@ -238,7 +247,12 @@ export function SetupGuidePDF({ game, tasks, items, qrCodeBase64 }: SetupGuidePD
                   💡 請確保此道具已準備好，並在適當的時機提供給玩家。
                 </Text>
               </View>
-            ))}
+              ))
+          ) : (
+            <Text style={styles.sectionContent}>
+              目前尚未設定道具，請先建立道具後再下載佈置指南。
+            </Text>
+          )}
         </View>
       </Page>
 

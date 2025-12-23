@@ -142,7 +142,7 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
       dialogueTree: [
         {
           id: 'start',
-          npcText: '學長/學姊！沒想到會在這裡遇到你！你怎麼會回來學校？',
+          npcText: '嘿！沒想到會在這裡遇到你！你怎麼會回來學校？',
           options: [
             { text: '回來看看老師，順便處理一些事情', next: 'chat-1' },
             { text: '回來找一些資料，你最近課業如何？', next: 'chat-2' },
@@ -151,7 +151,7 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
         },
         {
           id: 'chat-1',
-          npcText: '原來如此！我最近課業壓力好大，每天都熬夜寫報告。學長/學姊畢業後工作還順利嗎？',
+          npcText: '原來如此！我最近課業壓力好大，每天都熬夜寫報告。你畢業後工作還順利嗎？',
           options: [
             { text: '還行，慢慢適應中。你也要注意身體', next: 'end' },
             { text: '有點累，但還算順利。加油撐過去！', next: 'end' },
@@ -160,7 +160,7 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
         },
         {
           id: 'chat-2',
-          npcText: '課業壓力好大啊！最近要準備考試，每天都熬夜。對了，學長/學姊在找什麼資料？',
+          npcText: '課業壓力好大啊！最近要準備考試，每天都熬夜。對了，你在找什麼資料？',
           options: [
             { text: '一些關於數字系統的資料', next: 'end' },
             { text: '算是吧，謝謝你的關心', next: 'end' },
@@ -169,7 +169,7 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
         },
         {
           id: 'chat-3',
-          npcText: '特別的東西？嗯……我剛才上課時好像看到牆上有一些奇怪的符號，但沒仔細看。學長/學姊是在解什麼謎題嗎？',
+          npcText: '特別的東西？嗯……我剛才上課時好像看到牆上有一些奇怪的符號，但沒仔細看。你是在解什麼謎題嗎？',
           options: [
             { text: '對啊，那些符號可能是線索', next: 'end' },
             { text: '算是吧，謝謝你的提示', next: 'end' },
@@ -182,7 +182,6 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
           options: [
             { text: '好啊，改天見！', next: 'close' },
             { text: '再見，保重！', next: 'close' },
-            { text: '謝謝你的資訊！', next: 'close' },
           ],
         },
       ],
@@ -200,7 +199,6 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
               options: [
                 { text: '試過了，真的很神奇！', next: 'close' },
                 { text: '還沒，我正準備試試看', next: 'close' },
-                { text: '謝謝妳，我會好好使用的', next: 'close' },
               ],
             },
           ]
@@ -214,7 +212,6 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
               options: [
                 { text: '還沒，我這就去買', next: 'close' },
                 { text: '正在買，等等就回來', next: 'close' },
-                { text: '抱歉，我現在就去', next: 'close' },
               ],
             },
           ]
@@ -237,7 +234,6 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
               options: [
                 { text: '謝謝妳！這正是我需要的', next: 'complete-item3' },
                 { text: '太感謝了！我會好好使用的', next: 'complete-item3' },
-                { text: '這對我的謎題很有幫助，謝謝', next: 'complete-item3' },
               ],
             },
           ]
@@ -286,7 +282,6 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
             options: [
               { text: '當然可以！我這就去', next: 'breakfast-trigger' },
               { text: '好啊，我幫妳買', next: 'breakfast-trigger' },
-              { text: '沒問題，等我回來', next: 'breakfast-trigger' },
             ],
           },
           {
@@ -294,7 +289,6 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
             npcText: '可以幫我去早餐店買一份早餐嗎？我回來拿東西有點走不開。買回來後我有東西要給你，應該對你的謎題有幫助。',
             options: [
               { text: '當然可以！我這就去', next: 'breakfast-trigger' },
-              { text: '好啊，我幫妳買', next: 'breakfast-trigger' },
               { text: '什麼東西？跟我的謎題有關嗎？', next: 'breakfast-hint' },
             ],
           },
@@ -304,7 +298,6 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
             options: [
               { text: '好的，我這就去', next: 'breakfast-trigger' },
               { text: '沒問題，等我回來', next: 'breakfast-trigger' },
-              { text: '知道了，馬上就去', next: 'breakfast-trigger' },
             ],
           },
           {
@@ -313,7 +306,6 @@ export default function SchoolScene({ onBack }: SchoolSceneProps) {
             options: [
               { text: '好的，我馬上回來', next: 'complete' },
               { text: '沒問題，等我一下', next: 'complete' },
-              { text: '知道了，馬上就去', next: 'complete' },
             ],
           },
         ]

@@ -54,6 +54,12 @@ const styles = StyleSheet.create({
     borderBottomColor: '#8f76ff',
     paddingBottom: 5,
   },
+  sectionContent: {
+    fontSize: 12,
+    lineHeight: 1.6,
+    color: '#f4f3ff',
+    marginBottom: 10,
+  },
   taskCard: {
     backgroundColor: '#1a0f28',
     padding: 15,
@@ -236,9 +242,10 @@ export function GameManualPDF({
       </Page>
 
       {/* 任務卡 */}
-      {tasks
-        .sort((a, b) => a.taskNumber - b.taskNumber)
-        .map((task) => (
+      {tasks.length > 0 ? (
+        tasks
+          .sort((a, b) => a.taskNumber - b.taskNumber)
+          .map((task) => (
           <Page key={task.taskNumber} size="A4" style={styles.page}>
             <View style={styles.section}>
               <View style={styles.taskCard}>
@@ -271,7 +278,17 @@ export function GameManualPDF({
               </View>
             </View>
           </Page>
-        ))}
+        ))
+      ) : (
+        <Page size="A4" style={styles.page}>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>任務卡</Text>
+            <Text style={styles.sectionContent}>
+              目前尚未設定任務，請先建立任務後再下載遊戲任務書。
+            </Text>
+          </View>
+        </Page>
+      )}
 
       {/* 道具說明頁 */}
       <Page size="A4" style={styles.page}>
@@ -281,9 +298,10 @@ export function GameManualPDF({
             收集完三個道具後，使用這些道具來解謎吧！
           </Text>
 
-          {items
-            .sort((a, b) => a.itemNumber - b.itemNumber)
-            .map((item) => (
+          {items.length > 0 ? (
+            items
+              .sort((a, b) => a.itemNumber - b.itemNumber)
+              .map((item) => (
               <View key={item.itemNumber} style={styles.itemCard}>
                 <Text style={styles.itemName}>
                   道具 {item.itemNumber}：{item.itemName}
@@ -297,7 +315,12 @@ export function GameManualPDF({
                   </Text>
                 )}
               </View>
-            ))}
+              ))
+          ) : (
+            <Text style={styles.sectionContent}>
+              目前尚未設定道具，請先建立道具後再下載遊戲任務書。
+            </Text>
+          )}
         </View>
       </Page>
 

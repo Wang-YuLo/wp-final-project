@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { requireAuth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { renderToBuffer } from '@react-pdf/renderer'
 import React from 'react'
@@ -19,6 +20,14 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
+    // 檢查認證
+    const authResult = await requireAuth()
+    if (authResult instanceof NextResponse) {
+      return authResult
+    }
+    const session = authResult
+    const userId = session.user.id
+
     const { slug } = await params
     const { searchParams } = new URL(request.url)
     const type = searchParams.get('type') || 'game'
@@ -51,6 +60,14 @@ export async function GET(
       return NextResponse.json(
         { error: '遊戲不存在' },
         { status: 404 }
+      )
+    }
+
+    // 驗證使用者是否有權限存取此遊戲（必須是遊戲的擁有者）
+    if (game.ownerId !== userId) {
+      return NextResponse.json(
+        { error: '無權限存取此遊戲' },
+        { status: 403 }
       )
     }
 
