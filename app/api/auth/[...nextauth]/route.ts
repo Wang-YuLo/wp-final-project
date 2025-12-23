@@ -156,7 +156,9 @@ const authConfig = {
             where: { email: user.email! },
           })
           // #region agent log
-          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:104',message:'User lookup result',data:{email:user.email,userExists:!!dbUser,userId:dbUser?.id},timestamp:Date.now(),sessionId:'debug-session',runId:'google-oauth-test',hypothesisId:'A'})}).catch(()=>{});
+          if (process.env.NODE_ENV === 'development') {
+            fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:104',message:'User lookup result',data:{email:user.email,userExists:!!dbUser,userId:dbUser?.id},timestamp:Date.now(),sessionId:'debug-session',runId:'google-oauth-test',hypothesisId:'A'})}).catch(()=>{});
+          }
           // #endregion
 
           // 如果使用者不存在，建立新使用者
@@ -211,11 +213,15 @@ const authConfig = {
           // 將資料庫中的使用者 ID 加入 user 物件
           user.id = dbUser.id
           // #region agent log
-          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:125',message:'OAuth signIn successful',data:{provider:account.provider,userId:dbUser.id,email:dbUser.email},timestamp:Date.now(),sessionId:'debug-session',runId:'oauth-test',hypothesisId:'A'})}).catch(()=>{});
+          if (process.env.NODE_ENV === 'development') {
+            fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:125',message:'OAuth signIn successful',data:{provider:account.provider,userId:dbUser.id,email:dbUser.email},timestamp:Date.now(),sessionId:'debug-session',runId:'oauth-test',hypothesisId:'A'})}).catch(()=>{});
+          }
           // #endregion
         } catch (error) {
           // #region agent log
-          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:128',message:'OAuth signIn error',data:{provider:account.provider,error:error instanceof Error?error.message:String(error),stack:error instanceof Error?error.stack:undefined},timestamp:Date.now(),sessionId:'debug-session',runId:'oauth-test',hypothesisId:'A'})}).catch(()=>{});
+          if (process.env.NODE_ENV === 'development') {
+            fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:128',message:'OAuth signIn error',data:{provider:account.provider,error:error instanceof Error?error.message:String(error),stack:error instanceof Error?error.stack:undefined},timestamp:Date.now(),sessionId:'debug-session',runId:'oauth-test',hypothesisId:'A'})}).catch(()=>{});
+          }
           // #endregion
           console.error(`${account.provider} OAuth 登入錯誤:`, error)
           return false

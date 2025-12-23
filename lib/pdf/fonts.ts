@@ -11,7 +11,9 @@ let boldFontBase64: string | null = null
 
 export async function registerChineseFont() {
   // #region agent log
-  fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:12',message:'registerChineseFont called',data:{fontRegistered,hasNormalFont:!!normalFontBase64,hasBoldFont:!!boldFontBase64},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'A'})}).catch(()=>{});
+  if (process.env.NODE_ENV === 'development') {
+    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:12',message:'registerChineseFont called',data:{fontRegistered,hasNormalFont:!!normalFontBase64,hasBoldFont:!!boldFontBase64},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'A'})}).catch(()=>{});
+  }
   // #endregion
   
   if (fontRegistered) {
@@ -26,18 +28,24 @@ export async function registerChineseFont() {
       boldFontBase64 = fontBase64Module.boldFontBase64 || null
       
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:25',message:'Loaded embedded font base64',data:{hasNormalFont:!!normalFontBase64,hasBoldFont:!!boldFontBase64,normalLength:normalFontBase64?.length||0,boldLength:boldFontBase64?.length||0},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'A'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:25',message:'Loaded embedded font base64',data:{hasNormalFont:!!normalFontBase64,hasBoldFont:!!boldFontBase64,normalLength:normalFontBase64?.length||0,boldLength:boldFontBase64?.length||0},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'A'})}).catch(()=>{});
+      }
       // #endregion
     } catch (importError) {
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:30',message:'No embedded font file found, trying CDN fallback',data:{error:importError instanceof Error?importError.message:String(importError)},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'B'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:30',message:'No embedded font file found, trying CDN fallback',data:{error:importError instanceof Error?importError.message:String(importError)},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'B'})}).catch(()=>{});
+      }
       // #endregion
     }
 
     // 如果沒有內嵌字體，嘗試從 Google Fonts API 下載（最可靠）
     if (!normalFontBase64 || !boldFontBase64) {
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:35',message:'Trying Google Fonts API',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'B'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:35',message:'Trying Google Fonts API',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'B'})}).catch(()=>{});
+      }
       // #endregion
       
       // 使用 Google Fonts API 直接下載（最可靠的方法）
@@ -54,7 +62,9 @@ export async function registerChineseFont() {
         )
 
         // #region agent log
-        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:44',message:'Google Fonts CSS response',data:{status:cssResponse.status,ok:cssResponse.ok},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'B'})}).catch(()=>{});
+        if (process.env.NODE_ENV === 'development') {
+          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:44',message:'Google Fonts CSS response',data:{status:cssResponse.status,ok:cssResponse.ok},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'B'})}).catch(()=>{});
+        }
         // #endregion
 
         if (cssResponse.ok) {
@@ -69,7 +79,9 @@ export async function registerChineseFont() {
           }
 
           // #region agent log
-          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:54',message:'Extracted font URLs from CSS',data:{urlCount:fontUrls.length,urls:fontUrls.slice(0,2)},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'B'})}).catch(()=>{});
+          if (process.env.NODE_ENV === 'development') {
+            fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:54',message:'Extracted font URLs from CSS',data:{urlCount:fontUrls.length,urls:fontUrls.slice(0,2)},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'B'})}).catch(()=>{});
+          }
           // #endregion
 
           if (fontUrls.length >= 1) {
@@ -82,7 +94,9 @@ export async function registerChineseFont() {
             })
 
             // #region agent log
-            fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:64',message:'Font file response',data:{status:fontResponse.status,ok:fontResponse.ok,url:fontUrls[0]},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'B'})}).catch(()=>{});
+            if (process.env.NODE_ENV === 'development') {
+              fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:64',message:'Font file response',data:{status:fontResponse.status,ok:fontResponse.ok,url:fontUrls[0]},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'B'})}).catch(()=>{});
+            }
             // #endregion
 
             if (fontResponse.ok) {
@@ -92,14 +106,18 @@ export async function registerChineseFont() {
               boldFontBase64 = normalFontBase64
               
               // #region agent log
-              fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:71',message:'Font downloaded from Google Fonts and converted to base64',data:{normalLength:normalFontBase64.length},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'B'})}).catch(()=>{});
+              if (process.env.NODE_ENV === 'development') {
+                fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:71',message:'Font downloaded from Google Fonts and converted to base64',data:{normalLength:normalFontBase64.length},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'B'})}).catch(()=>{});
+              }
               // #endregion
             }
           }
         }
       } catch (googleFontsError) {
         // #region agent log
-        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:75',message:'Google Fonts API failed',data:{error:googleFontsError instanceof Error?googleFontsError.message:String(googleFontsError)},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'B'})}).catch(()=>{});
+        if (process.env.NODE_ENV === 'development') {
+          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:75',message:'Google Fonts API failed',data:{error:googleFontsError instanceof Error?googleFontsError.message:String(googleFontsError)},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'B'})}).catch(()=>{});
+        }
         // #endregion
       }
     }
@@ -107,7 +125,9 @@ export async function registerChineseFont() {
     // 如果仍然沒有字體，使用預設字體（會導致中文亂碼，但不影響 PDF 產生）
     if (!normalFontBase64 || !boldFontBase64) {
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:73',message:'No font available, will use default font (Chinese may be garbled)',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'C'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:73',message:'No font available, will use default font (Chinese may be garbled)',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'C'})}).catch(()=>{});
+      }
       // #endregion
       fontRegistered = true
       return
@@ -124,11 +144,15 @@ export async function registerChineseFont() {
 
     fontRegistered = true
     // #region agent log
-    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:85',message:'Font registered as MingLiU successfully',data:{fontRegistered},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'A'})}).catch(()=>{});
+    if (process.env.NODE_ENV === 'development') {
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:85',message:'Font registered as MingLiU successfully',data:{fontRegistered},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'A'})}).catch(()=>{});
+    }
     // #endregion
   } catch (error) {
     // #region agent log
-    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:88',message:'Font registration error',data:{error:error instanceof Error?error.message:String(error)},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'C'})}).catch(()=>{});
+    if (process.env.NODE_ENV === 'development') {
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:88',message:'Font registration error',data:{error:error instanceof Error?error.message:String(error)},timestamp:Date.now(),sessionId:'debug-session',runId:'font-embedded',hypothesisId:'C'})}).catch(()=>{});
+    }
     // #endregion
     fontRegistered = true // 標記為已處理，避免重複嘗試
   }
@@ -138,7 +162,9 @@ export async function registerChineseFont() {
 // 如果字體註冊失敗，react-pdf 會自動回退到預設字體
 export function getChineseFont(): string {
   // #region agent log
-  fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:62',message:'getChineseFont called - using MingLiU',data:{fontName:'MingLiU',fontRegistered},timestamp:Date.now(),sessionId:'debug-session',runId:'font-mingliu-final',hypothesisId:'mingliu'})}).catch(()=>{});
+  if (process.env.NODE_ENV === 'development') {
+    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'lib/pdf/fonts.ts:62',message:'getChineseFont called - using MingLiU',data:{fontName:'MingLiU',fontRegistered},timestamp:Date.now(),sessionId:'debug-session',runId:'font-mingliu-final',hypothesisId:'mingliu'})}).catch(()=>{});
+  }
   // #endregion
   return 'MingLiU'
 }
