@@ -475,6 +475,46 @@ button:focus-visible {
   box-shadow: none;
 }
 
+.form__submit--google {
+  background: #ffffff;
+  color: #3c4043;
+  border: 1px solid #dadce0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.form__submit--google:hover {
+  background: #f8f9fa;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.form__google-icon {
+  flex-shrink: 0;
+}
+
+.form__divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 1.5rem 0;
+  color: rgba(244, 243, 255, 0.6);
+  font-size: 0.9rem;
+}
+
+.form__divider::before,
+.form__divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid rgba(143, 118, 255, 0.2);
+}
+
+.form__divider span {
+  padding: 0 1rem;
+}
+
 .form__ghost-button {
   background: transparent;
   border-radius: 999px;

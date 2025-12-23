@@ -15,17 +15,29 @@ const registerSchema = z.object({
 })
 
 export async function POST(request: NextRequest) {
+  // #region agent log
+  fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'register/route.ts:17',message:'Register API called',data:{timestamp:Date.now()},timestamp:Date.now(),sessionId:'debug-session',runId:'register-test',hypothesisId:'A'})}).catch(()=>{});
+  // #endregion
   try {
     const body = await request.json()
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'register/route.ts:20',message:'Request body received',data:{hasEmail:!!body.email,hasPassword:!!body.password,hasName:!!body.name},timestamp:Date.now(),sessionId:'debug-session',runId:'register-test',hypothesisId:'A'})}).catch(()=>{});
+    // #endregion
     
     // 驗證輸入
     const validatedData = registerSchema.parse(body)
     const { email, password, name } = validatedData
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'register/route.ts:24',message:'Data validated',data:{email,hasName:!!name,passwordLength:password.length},timestamp:Date.now(),sessionId:'debug-session',runId:'register-test',hypothesisId:'A'})}).catch(()=>{});
+    // #endregion
 
     // 檢查 Email 是否已存在
     const existingUser = await prisma.user.findUnique({
       where: { email },
     })
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'register/route.ts:28',message:'User existence check',data:{email,userExists:!!existingUser},timestamp:Date.now(),sessionId:'debug-session',runId:'register-test',hypothesisId:'A'})}).catch(()=>{});
+    // #endregion
 
     if (existingUser) {
       return NextResponse.json(
@@ -36,6 +48,9 @@ export async function POST(request: NextRequest) {
 
     // 加密密碼
     const hashedPassword = await bcrypt.hash(password, 10)
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'register/route.ts:40',message:'Password hashed',data:{hashedPasswordLength:hashedPassword.length},timestamp:Date.now(),sessionId:'debug-session',runId:'register-test',hypothesisId:'A'})}).catch(()=>{});
+    // #endregion
 
     // 建立使用者
     const user = await prisma.user.create({
@@ -51,6 +66,9 @@ export async function POST(request: NextRequest) {
         createdAt: true,
       },
     })
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'register/route.ts:53',message:'User created in database',data:{userId:user.id,email:user.email,name:user.name,createdAt:user.createdAt.toISOString()},timestamp:Date.now(),sessionId:'debug-session',runId:'register-test',hypothesisId:'A'})}).catch(()=>{});
+    // #endregion
 
     return NextResponse.json(
       {
