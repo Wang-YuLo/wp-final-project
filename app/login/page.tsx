@@ -10,7 +10,7 @@ import { signIn } from 'next-auth/react'
 
 const loginSchema = z.object({
   email: z.string().email({ message: '請輸入有效的 Email' }),
-  password: z.string().min(4, { message: '密碼至少需要 4 碼' }),
+  password: z.string().min(6, { message: '密碼至少需要 6 個字元' }),
 })
 
 type LoginFormValues = z.infer<typeof loginSchema>
@@ -68,7 +68,7 @@ function LoginForm() {
 
         <label className="form__field">
           <span>密碼</span>
-          <input type="password" placeholder="至少 4 碼" {...register('password')} />
+          <input type="password" placeholder="請輸入密碼" {...register('password')} />
           {errors.password && <span className="form__error">{errors.password.message}</span>}
         </label>
 
