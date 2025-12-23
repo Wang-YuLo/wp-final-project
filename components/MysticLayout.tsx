@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
+import { useSession, signOut } from 'next-auth/react'
 import { motion, AnimatePresence } from 'framer-motion'
 
 type MysticLayoutProps = {
@@ -13,66 +14,61 @@ type MysticLayoutProps = {
 type GiftPhase = 'idle' | 'opening' | 'opened'
 
 export default function MysticLayout({ children }: MysticLayoutProps) {
+  const { data: session, status } = useSession()
   const pathname = usePathname()
   const router = useRouter()
+  // 確保只有在 session 存在且狀態為 authenticated 時才認為已登入
+  const user = status === 'authenticated' && session?.user ? session.user : null
 
   const [giftPhase, setGiftPhase] = useState<GiftPhase>('idle')
 
-
-
   const handleLogout = async () => {
-    await signOut({ 
-      redirect: false 
-    })
-    // ?��?跳�??��???
-    router.push('/')
-    router.refresh()
+    await signOut({ callbackUrl: '/login' })
   }
 
-
-  // ?�在首�?顯示禮物?��?demo-game ?�面?�自己�??�場?�畫�?
+  // 只在首頁顯示禮物盒（demo-game 頁面有自己的開場動畫）
   const showGiftBox = pathname === '/'
-  // ?�在首�?添�?點�?互�?
+  // 只在首頁添加點擊互動
   const isHomePage = pathname === '/'
   const isDemoGamePage = pathname === '/demo-game'
 
   const handleGiftClick = () => {
-    if (isHomePage && giftPhase === 'idle') {
+    if (isHomePage && giftPhase === 'idle' && !user) {
       setGiftPhase('opening')
-      // ?�畫完�?後�???dashboard
+      // 動畫完成後導向登入頁面
       setTimeout(() => {
         setGiftPhase('opened')
-        // 等�? opened ?�畫完�?後�?跳�?，並添�?淡出?��?
+        // 等待 opened 動畫完成後再跳轉，並添加淡出效果
         setTimeout(() => {
-          // 添�?淡出?��?
+          // 添加淡出效果
           const stage = document.querySelector('.mystic-stage') as HTMLElement
           if (stage) {
             stage.style.transition = 'opacity 0.4s ease-out'
             stage.style.opacity = '0'
           }
           setTimeout(() => {
-            router.push('/dashboard')
+            router.push('/login')
           }, 400)
         }, 400)
       }, 800)
     } else if (isDemoGamePage && giftPhase === 'idle') {
-      // Demo ?�戲?�面?�禮?��??��?
+      // Demo 遊戲頁面的禮物盒打開
       setGiftPhase('opening')
       setTimeout(() => {
         setGiftPhase('opened')
-        // 觸發 demo-game ?�面?��?裹�??��?�?
+        // 觸發 demo-game 頁面的包裹打開事件
         window.dispatchEvent(new CustomEvent('gift-opened'))
       }, 800)
     }
   }
 
-  // ?�路徑改變�??�置禮物?��???
+  // 當路徑改變時重置禮物盒狀態
   useEffect(() => {
-    // ?��??�離?��??��? demo-game ?�面?��??�置
+    // 只有在離開首頁和 demo-game 頁面時才重置
     if (pathname !== '/' && pathname !== '/demo-game') {
       setGiftPhase('idle')
     }
-    // 如�??�入 demo-game ?�面，�?置為 idle（�??�戶?�以點�?�?
+    // 如果進入 demo-game 頁面，重置為 idle（讓用戶可以點擊）
     if (pathname === '/demo-game' && giftPhase !== 'idle') {
       setGiftPhase('idle')
     }
@@ -85,29 +81,59 @@ export default function MysticLayout({ children }: MysticLayoutProps) {
       <div className="mystic-glow mystic-glow--two" />
 
       <header className="mystic-header">
-        <Link href="/" className="mystic-brand">
+        <Link href={user ? '/dashboard' : '/'} className="mystic-brand">
           ARG MYSTIQUE
         </Link>
 
         <nav className="mystic-nav">
-          <Link
-            href="/dashboard"
-            className={pathname === '/dashboard' ? 'mystic-nav__link active' : 'mystic-nav__link'}
-          >
-            Dashboard
-          </Link>
-          <Link
-            href="/create"
-            className={pathname === '/create' ? 'mystic-nav__link active' : 'mystic-nav__link'}
-          >
-            建�? Game
-          </Link>
-          <Link
-            href="/demo-game"
-            className={pathname === '/demo-game' ? 'mystic-nav__link active' : 'mystic-nav__link'}
-          >
-            試玩 Demo
-          </Link>
+          {user ? (
+            <>
+              <a
+                href="/dashboard"
+                onClick={(e) => {
+                  e.preventDefault()
+                  router.push('/dashboard')
+                }}
+                className={pathname === '/dashboard' ? 'mystic-nav__link active' : 'mystic-nav__link'}
+              >
+                Dashboard
+              </a>
+              <a
+                href="/create"
+                onClick={(e) => {
+                  e.preventDefault()
+                  router.push('/create')
+                }}
+                className={pathname === '/create' ? 'mystic-nav__link active' : 'mystic-nav__link'}
+              >
+                建立 Game
+              </a>
+              <Link
+                href="/demo-game"
+                className={pathname === '/demo-game' ? 'mystic-nav__link active' : 'mystic-nav__link'}
+              >
+                試玩 Demo
+              </Link>
+              <button className="mystic-nav__button" onClick={handleLogout} type="button">
+                登出
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/demo-game"
+                className={pathname === '/demo-game' ? 'mystic-nav__link active' : 'mystic-nav__link'}
+              >
+                試玩 Demo
+              </Link>
+              <Link
+                href="/login"
+                className={pathname === '/login' ? 'mystic-nav__link active' : 'mystic-nav__link'}
+              >
+                登入 / 註冊
+              </Link>
+            </>
+          )}
         </nav>
       </header>
 
@@ -115,8 +141,8 @@ export default function MysticLayout({ children }: MysticLayoutProps) {
         {showGiftBox && (
           <section
             className="mystic-stage"
-            onClick={(isHomePage && giftPhase === 'idle') || (isDemoGamePage && giftPhase === 'idle') ? handleGiftClick : undefined}
-            style={(isHomePage && giftPhase === 'idle') || (isDemoGamePage && giftPhase === 'idle') ? { cursor: 'pointer' } : undefined}
+            onClick={(isHomePage && !user) || (isDemoGamePage && giftPhase === 'idle') ? handleGiftClick : undefined}
+            style={(isHomePage && !user) || (isDemoGamePage && giftPhase === 'idle') ? { cursor: 'pointer' } : undefined}
           >
             <AnimatePresence mode="wait">
               {giftPhase === 'idle' && (
@@ -127,8 +153,8 @@ export default function MysticLayout({ children }: MysticLayoutProps) {
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.5 }}
                   className="mystic-gift"
-                  whileHover={(isHomePage && giftPhase === 'idle') || (isDemoGamePage && giftPhase === 'idle') ? { scale: 1.05 } : {}}
-                  whileTap={(isHomePage && giftPhase === 'idle') || (isDemoGamePage && giftPhase === 'idle') ? { scale: 0.95 } : {}}
+                  whileHover={(isHomePage && !user) || (isDemoGamePage && giftPhase === 'idle') ? { scale: 1.05 } : {}}
+                  whileTap={(isHomePage && !user) || (isDemoGamePage && giftPhase === 'idle') ? { scale: 0.95 } : {}}
                 >
                   <div className="mystic-gift__lid">
                     <div className="mystic-gift__ribbon mystic-gift__ribbon--lid" />
@@ -227,4 +253,3 @@ export default function MysticLayout({ children }: MysticLayoutProps) {
     </div>
   )
 }
-

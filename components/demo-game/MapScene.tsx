@@ -327,18 +327,21 @@ export default function MapScene({ onLocationSelect, onEnterPuzzle }: MapScenePr
                 <div className="map-scene__item-viewer-card">
                   <div className="map-scene__item-viewer-card-paper-white" />
                 </div>
-              ) : allItems[selectedItem].image ? (
-                // 其他道具圖示
-                <div className="map-scene__item-viewer-image">
-                  <Image
-                    src={allItems[selectedItem as keyof typeof allItems].image}
-                    alt={allItems[selectedItem as keyof typeof allItems].name}
-                    width={400}
-                    height={400}
-                    style={{ objectFit: 'contain' }}
-                  />
-                </div>
-              ) : null}
+              ) : (() => {
+                const item = allItems[selectedItem as keyof typeof allItems]
+                return item.image ? (
+                  // 其他道具圖示
+                  <div className="map-scene__item-viewer-image">
+                    <Image
+                      src={item.image}
+                      alt={item.name}
+                      width={400}
+                      height={400}
+                      style={{ objectFit: 'contain' }}
+                    />
+                  </div>
+                ) : null
+              })()}
             </motion.div>
           </motion.div>
         )}
