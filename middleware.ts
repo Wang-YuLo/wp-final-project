@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { auth } from '@/app/api/auth/[...nextauth]/route'
+import { getToken } from 'next-auth/jwt'
 
 /**
  * Middleware 保護路由
  * 保護的路由：/dashboard, /create, /game/[id]
  * 未登入的使用者會被導向 /login
+ * 
+ * 使用 getToken 而不是 auth() 以減少 Edge Function 大小
  */
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -27,11 +29,15 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
-  // 取得當前 session
-  const session = await auth()
+  // 使用 getToken 來驗證 JWT，這比 auth() 更輕量
+  // 不會引入 Prisma 客戶端，減少 Edge Function 大小
+  const token = await getToken({
+    req: request,
+    secret: process.env.NEXTAUTH_SECRET,
+  })
 
   // 如果未登入，導向登入頁面
-  if (!session?.user) {
+  if (!token) {
     const loginUrl = new URL('/login', request.url)
     // 儲存原本要前往的 URL，登入後可以導向回來
     loginUrl.searchParams.set('callbackUrl', pathname)

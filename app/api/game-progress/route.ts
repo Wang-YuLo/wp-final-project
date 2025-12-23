@@ -10,7 +10,7 @@ const createGameProgressSchema = z.object({
 
 // 更新遊戲進度的驗證 Schema（未使用，保留供參考）
 const updateGameProgressSchema = z.object({
-  currentTask: z.number().int().min(1).max(3).optional(),
+  currentTask: z.number().int().min(1).max(4).optional(),
   collectedItems: z.array(z.string()).optional(),
   conversationState: z.record(z.string(), z.unknown()).optional(),
   puzzleSolved: z.boolean().optional(),
