@@ -37,8 +37,15 @@ export async function middleware(request: NextRequest) {
       secret: process.env.NEXTAUTH_SECRET,
     })
 
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'middleware.ts:35',message:'Token check result',data:{pathname,hasToken:!!token,tokenId:token?.id,tokenEmail:token?.email},timestamp:Date.now(),sessionId:'debug-session',runId:'middleware-test',hypothesisId:'C'})}).catch(()=>{});
+    // #endregion
+
     // 如果未登入，導向登入頁面
     if (!token) {
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'middleware.ts:41',message:'No token, redirecting to login',data:{pathname},timestamp:Date.now(),sessionId:'debug-session',runId:'middleware-test',hypothesisId:'C'})}).catch(()=>{});
+      // #endregion
       const loginUrl = new URL('/login', request.url)
       // 儲存原本要前往的 URL，登入後可以導向回來
       loginUrl.searchParams.set('callbackUrl', pathname)
@@ -46,9 +53,15 @@ export async function middleware(request: NextRequest) {
     }
 
     // 已登入，允許通過
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'middleware.ts:49',message:'Token valid, allowing access',data:{pathname,tokenId:token.id},timestamp:Date.now(),sessionId:'debug-session',runId:'middleware-test',hypothesisId:'C'})}).catch(()=>{});
+    // #endregion
     return NextResponse.next()
   } catch (error) {
     // 如果 token 驗證失敗，也導向登入頁面
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'middleware.ts:52',message:'Token verification error',data:{pathname,error:error instanceof Error?error.message:String(error)},timestamp:Date.now(),sessionId:'debug-session',runId:'middleware-test',hypothesisId:'C'})}).catch(()=>{});
+    // #endregion
     console.error('Middleware token verification error:', error)
     const loginUrl = new URL('/login', request.url)
     loginUrl.searchParams.set('callbackUrl', pathname)

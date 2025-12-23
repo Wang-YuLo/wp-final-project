@@ -25,8 +25,14 @@ function LoginForm() {
 
   // 如果已經登入，導向 dashboard
   useEffect(() => {
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:27',message:'Session status check',data:{status,hasSession:!!session,hasUser:!!session?.user,userId:session?.user?.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'E'})}).catch(()=>{});
+    // #endregion
     if (status === 'authenticated' && session?.user) {
       const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:30',message:'Redirecting authenticated user',data:{callbackUrl,userId:session.user.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'E'})}).catch(()=>{});
+      // #endregion
       router.push(callbackUrl)
     }
   }, [status, session, router, searchParams])
@@ -143,19 +149,24 @@ function LoginForm() {
         return
       }
 
-      // 登入成功，等待 session 更新後再導向
+      // 登入成功，使用 router.push 導向（更可靠）
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:95',message:'Login successful, waiting for session update',data:{email:data.email},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:95',message:'Login successful, redirecting',data:{email:data.email},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
       // #endregion
 
-      // 重新整理 session 並等待更新
+      // 重新整理 session
       router.refresh()
       
-      // 等待一下讓 session 建立，然後導向
+      // 使用 router.push 導向（比 window.location.href 更可靠）
+      const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:157',message:'Redirecting after login',data:{callbackUrl,currentPath:window.location.pathname},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'B'})}).catch(()=>{});
+      // #endregion
+      
+      // 使用 router.push 而不是 window.location.href，這樣可以保持 SPA 導向
       setTimeout(() => {
-        const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
-        window.location.href = callbackUrl
-      }, 500)
+        router.push(callbackUrl)
+      }, 300)
     } catch (error) {
       // #region agent log
       fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:100',message:'Login error',data:{error:error instanceof Error?error.message:String(error)},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});

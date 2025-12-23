@@ -1,7 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { useRouter } from 'next/navigation'
 import { z } from 'zod'
@@ -21,6 +21,12 @@ export default function CreateGamePage() {
   const [formError, setFormError] = useState<string | null>(null)
   const [createdGame, setCreatedGame] = useState<{ slug: string; recipientName: string } | null>(null)
   const [downloadingPDF, setDownloadingPDF] = useState<string | null>(null)
+
+  // #region agent log
+  useEffect(() => {
+    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'create/page.tsx:19',message:'Create page mounted',data:{pathname:window.location.pathname},timestamp:Date.now(),sessionId:'debug-session',runId:'create-page-test',hypothesisId:'D'})}).catch(()=>{});
+  }, []);
+  // #endregion
 
   const {
     register,

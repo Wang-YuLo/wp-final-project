@@ -112,7 +112,15 @@ export default function DashboardPage() {
       <div className="board__header">
         <h1>歡迎回來，{session?.user?.name || '謎團成員'}！</h1>
         <p>這裡是你的謎團控制室，所有待啟動的 Game 都在這裡靜靜等待。</p>
-        <Link className="board__cta" href="/create">
+        <Link 
+          className="board__cta" 
+          href="/create"
+          onClick={(e) => {
+            // #region agent log
+            fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:115',message:'Create game link clicked',data:{hasSession:!!session,userId:session?.user?.id},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'D'})}).catch(()=>{});
+            // #endregion
+          }}
+        >
           建立新的 Game
         </Link>
       </div>
