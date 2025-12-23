@@ -1,7 +1,6 @@
 'use client'
 
-import { useSession } from 'next-auth/react'
-import { useEffect, useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 
 type User = {
@@ -22,46 +21,133 @@ type AdminData = {
 }
 
 export default function AdminPage() {
-  const { data: session, status } = useSession()
   const [adminData, setAdminData] = useState<AdminData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [password, setPassword] = useState('')
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [verifying, setVerifying] = useState(false)
+  const [passwordError, setPasswordError] = useState<string | null>(null)
 
+  // 檢查是否已經驗證過
   useEffect(() => {
-    async function fetchAdminData() {
-      try {
-        const response = await fetch('/api/admin/users')
-        
-        if (!response.ok) {
-          if (response.status === 403) {
-            setError('權限不足，僅管理員可訪問此頁面')
-          } else if (response.status === 401) {
-            setError('請先登入')
-          } else {
-            setError('載入資料失敗，請稍後再試')
-          }
-          return
-        }
-
-        const data = await response.json()
-        setAdminData(data)
-      } catch (error) {
-        console.error('取得管理資料錯誤:', error)
-        setError('載入資料失敗，請稍後再試')
-      } finally {
+    // 檢查 cookie 中是否有 admin_token
+    const checkAuth = () => {
+      const cookies = document.cookie.split(';')
+      const adminToken = cookies.find(c => c.trim().startsWith('admin_token='))
+      if (adminToken) {
+        setIsAuthenticated(true)
+        fetchAdminData()
+      } else {
         setLoading(false)
       }
     }
+    checkAuth()
+  }, [])
 
-    if (status === 'authenticated' && session) {
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setVerifying(true)
+    setPasswordError(null)
+
+    try {
+      const response = await fetch('/api/admin/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      })
+
+      const result = await response.json()
+
+      if (!response.ok || !result.success) {
+        // 顯示更詳細的錯誤訊息
+        let errorMessage = result.message || '密碼錯誤'
+        
+        // 如果是環境變數未設定，提供更清楚的提示
+        if (result.message?.includes('未正確設定')) {
+          errorMessage = '後台系統未正確設定。請檢查環境變數 ADMIN_PASSWORD_HASH 是否已設定，並重新啟動伺服器。'
+        }
+        
+        setPasswordError(errorMessage)
+        return
+      }
+
+      // 驗證成功，token 已經由伺服器設定在 cookie 中
+      setIsAuthenticated(true)
       fetchAdminData()
-    } else if (status === 'unauthenticated') {
-      setError('請先登入')
+    } catch (error) {
+      console.error('驗證密碼錯誤:', error)
+      setPasswordError('驗證失敗，請稍後再試')
+    } finally {
+      setVerifying(false)
+    }
+  }
+
+  async function fetchAdminData() {
+    try {
+      setLoading(true)
+      const response = await fetch('/api/admin/users')
+      
+      if (!response.ok) {
+        if (response.status === 401) {
+          setIsAuthenticated(false)
+          setError('請重新輸入密碼')
+          // 清除 token
+          document.cookie = 'admin_token=; path=/; max-age=0'
+        } else {
+          setError('載入資料失敗，請稍後再試')
+        }
+        return
+      }
+
+      const data = await response.json()
+      setAdminData(data)
+      setError(null)
+    } catch (error) {
+      console.error('取得管理資料錯誤:', error)
+      setError('載入資料失敗，請稍後再試')
+    } finally {
       setLoading(false)
     }
-  }, [status, session])
+  }
 
-  if (status === 'loading' || loading) {
+  // 如果尚未驗證，顯示密碼輸入表單
+  if (!isAuthenticated) {
+    return (
+      <div className="form-panel">
+        <div className="form-panel__header">
+          <h1 className="form-panel__title">後台管理系統</h1>
+          <p className="form-panel__subtitle">請輸入後台管理密碼</p>
+        </div>
+
+        <form className="form" onSubmit={handlePasswordSubmit} noValidate>
+          {passwordError && <div className="form__alert">{passwordError}</div>}
+          
+          <label className="form__field">
+            <span>後台管理密碼</span>
+            <input
+              type="password"
+              placeholder="請輸入後台管理密碼"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={verifying}
+              autoFocus
+            />
+          </label>
+
+          <button className="form__submit" type="submit" disabled={verifying || !password}>
+            {verifying ? '驗證中...' : '驗證並進入後台'}
+          </button>
+        </form>
+
+        <p className="form-panel__footer">
+          <Link href="/dashboard">返回 Dashboard</Link>
+        </p>
+      </div>
+    )
+  }
+
+  if (loading) {
     return (
       <div className="route-loader">
         <div className="route-loader__orb" />
@@ -76,11 +162,6 @@ export default function AdminPage() {
         <div className="form-panel__header">
           <h1 className="form-panel__title">後台管理</h1>
           <div className="form__alert">{error}</div>
-          {error === '請先登入' && (
-            <Link href="/login" className="form__submit" style={{ marginTop: '1rem', display: 'inline-block' }}>
-              前往登入
-            </Link>
-          )}
         </div>
       </div>
     )

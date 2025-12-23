@@ -13,11 +13,11 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   // 定義需要保護的路由
+  // 注意：/admin 不需要系統登入，使用獨立的密碼驗證
   const protectedRoutes = [
     '/dashboard',
     '/create',
     '/game',
-    '/admin',
   ]
 
   // 檢查是否為需要保護的路由
