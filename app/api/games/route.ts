@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAuth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { z } from 'zod'
 import { nanoid } from 'nanoid'
@@ -19,14 +18,6 @@ const createGameSchema = z.object({
  */
 export async function POST(request: NextRequest) {
   try {
-    // 檢查認證
-    const authResult = await requireAuth()
-    if (authResult instanceof NextResponse) {
-      return authResult
-    }
-    const session = authResult
-    const userId = session.user.id
-
     // 解析並驗證輸入
     const body = await request.json()
     const validatedData = createGameSchema.parse(body)
@@ -60,10 +51,14 @@ export async function POST(request: NextRequest) {
     }
 
     // 建立 Game 記錄
+    // 注意：移除登入系統後，使用一個預設的 ownerId
+    // 如果需要真正的使用者系統，需要實作其他認證方式
+    const defaultOwnerId = '00000000-0000-0000-0000-000000000000'
+    
     const game = await prisma.game.create({
       data: {
         slug,
-        ownerId: userId,
+        ownerId: defaultOwnerId,
         recipientName,
         openingStory: openingStory || null,
         endingMessage,
@@ -101,19 +96,8 @@ export async function POST(request: NextRequest) {
  */
 export async function GET(request: NextRequest) {
   try {
-    // 檢查認證
-    const authResult = await requireAuth()
-    if (authResult instanceof NextResponse) {
-      return authResult
-    }
-    const session = authResult
-    const userId = session.user.id
-
-    // 查詢當前使用者的所有遊戲
+    // 查詢所有遊戲（移除登入系統後，不再限制使用者）
     const games = await prisma.game.findMany({
-      where: {
-        ownerId: userId,
-      },
       select: {
         id: true,
         slug: true,

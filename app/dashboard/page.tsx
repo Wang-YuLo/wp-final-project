@@ -1,9 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useSession } from 'next-auth/react'
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
 
 type Game = {
   id: string
@@ -15,8 +13,6 @@ type Game = {
 }
 
 export default function DashboardPage() {
-  const { data: session, status } = useSession()
-  const router = useRouter()
   const [games, setGames] = useState<Game[]>([])
   const [loading, setLoading] = useState(true)
   const [downloadingPDF, setDownloadingPDF] = useState<{ slug: string; type: string } | null>(null)
@@ -93,42 +89,15 @@ export default function DashboardPage() {
   }
 
   useEffect(() => {
-    // 如果正在載入 session，不執行任何操作
-    if (status === 'loading') {
-      return
-    }
-
-    // 如果未登入，導向登入頁面
-    if (status === 'unauthenticated') {
-      // 使用 window.location 確保完整重新載入，避免循環
-      window.location.href = '/login'
-      return
-    }
-
-    // 只有當 session 存在時才 fetch games
     async function fetchGames() {
       try {
-        const response = await fetch('/api/games', {
-          credentials: 'include', // 確保包含 cookies
-        })
-        
-        // 如果未授權，導向登入頁面
-        if (response.status === 401) {
-          // 使用 window.location 確保完整重新載入，避免循環
-          window.location.href = '/login'
-          setLoading(false)
-          return
-        }
+        const response = await fetch('/api/games')
         
         if (response.ok) {
           const data = await response.json()
           setGames(data)
         } else {
           console.error('取得遊戲列表失敗:', response.status, response.statusText)
-          // 如果是 500 錯誤，可能是伺服器問題，不導向登入頁面
-          if (response.status === 500) {
-            console.error('伺服器錯誤，請稍後再試')
-          }
         }
       } catch (error) {
         console.error('取得遊戲列表失敗:', error)
@@ -137,34 +106,8 @@ export default function DashboardPage() {
       }
     }
 
-    // 只有當 session 存在且 status 為 authenticated 時才 fetch games
-    if (status === 'authenticated' && session) {
-      fetchGames()
-    } else if (status === 'unauthenticated') {
-      // 如果確定未登入，停止載入
-      setLoading(false)
-    }
-  }, [session, status])
-
-  // 如果正在載入 session，顯示載入畫面
-  if (status === 'loading') {
-    return (
-      <div className="route-loader">
-        <div className="route-loader__orb" />
-        <p>檢查登入狀態...</p>
-      </div>
-    )
-  }
-
-  // 如果未登入，顯示載入畫面（正在導向）
-  if (status === 'unauthenticated') {
-    return (
-      <div className="route-loader">
-        <div className="route-loader__orb" />
-        <p>導向登入頁面...</p>
-      </div>
-    )
-  }
+    fetchGames()
+  }, [])
 
   // 如果正在載入遊戲資料，顯示載入畫面
   if (loading) {
@@ -179,7 +122,7 @@ export default function DashboardPage() {
   return (
     <div className="board">
       <div className="board__header">
-        <h1>歡迎回來，{session?.user?.name || '謎團成員'}！</h1>
+        <h1>歡迎回來，謎團成員！</h1>
         <p>這裡是你的謎團控制室，所有待啟動的 Game 都在這裡靜靜等待。</p>
         <Link 
           className="board__cta" 
@@ -187,7 +130,7 @@ export default function DashboardPage() {
           onClick={(e) => {
             // #region agent log
             if (process.env.NODE_ENV === 'development') {
-              fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:115',message:'Create game link clicked',data:{hasSession:!!session,userId:session?.user?.id},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'D'})}).catch(()=>{});
+              fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'dashboard/page.tsx:115',message:'Create game link clicked',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'dashboard-button-test',hypothesisId:'D'})}).catch(()=>{});
             }
             // #endregion
           }}

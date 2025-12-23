@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
-import Providers from '@/components/Providers'
 import MysticLayout from '@/components/MysticLayout'
 import './globals.css'
 
@@ -31,9 +30,7 @@ export default function RootLayout({
   return (
     <html lang="zh-TW">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <Providers>
-          <MysticLayout>{children}</MysticLayout>
-        </Providers>
+        <MysticLayout>{children}</MysticLayout>
       </body>
     </html>
   )
