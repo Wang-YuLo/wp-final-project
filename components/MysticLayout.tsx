@@ -22,7 +22,12 @@ export default function MysticLayout({ children }: MysticLayoutProps) {
   const [giftPhase, setGiftPhase] = useState<GiftPhase>('idle')
 
   const handleLogout = async () => {
-    await signOut({ callbackUrl: '/login' })
+    await signOut({ 
+      redirect: false 
+    })
+    // 手動跳轉到首頁
+    router.push('/')
+    router.refresh()
   }
 
   // 只在首頁顯示禮物盒（demo-game 頁面有自己的開場動畫）
