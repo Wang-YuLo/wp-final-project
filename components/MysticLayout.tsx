@@ -18,21 +18,33 @@ export default function MysticLayout({ children }: MysticLayoutProps) {
 
   const [giftPhase, setGiftPhase] = useState<GiftPhase>('idle')
 
-  // 只在首頁顯示禮物盒（demo-game 頁面有自己的開場動畫）
+
+
+  const handleLogout = async () => {
+    await signOut({ 
+      redirect: false 
+    })
+    // ?��?跳�??��???
+    router.push('/')
+    router.refresh()
+  }
+
+
+  // ?�在首�?顯示禮物?��?demo-game ?�面?�自己�??�場?�畫�?
   const showGiftBox = pathname === '/'
-  // 只在首頁添加點擊互動
+  // ?�在首�?添�?點�?互�?
   const isHomePage = pathname === '/'
   const isDemoGamePage = pathname === '/demo-game'
 
   const handleGiftClick = () => {
     if (isHomePage && giftPhase === 'idle') {
       setGiftPhase('opening')
-      // 動畫完成後導向 dashboard
+      // ?�畫完�?後�???dashboard
       setTimeout(() => {
         setGiftPhase('opened')
-        // 等待 opened 動畫完成後再跳轉，並添加淡出效果
+        // 等�? opened ?�畫完�?後�?跳�?，並添�?淡出?��?
         setTimeout(() => {
-          // 添加淡出效果
+          // 添�?淡出?��?
           const stage = document.querySelector('.mystic-stage') as HTMLElement
           if (stage) {
             stage.style.transition = 'opacity 0.4s ease-out'
@@ -44,23 +56,23 @@ export default function MysticLayout({ children }: MysticLayoutProps) {
         }, 400)
       }, 800)
     } else if (isDemoGamePage && giftPhase === 'idle') {
-      // Demo 遊戲頁面的禮物盒打開
+      // Demo ?�戲?�面?�禮?��??��?
       setGiftPhase('opening')
       setTimeout(() => {
         setGiftPhase('opened')
-        // 觸發 demo-game 頁面的包裹打開事件
+        // 觸發 demo-game ?�面?��?裹�??��?�?
         window.dispatchEvent(new CustomEvent('gift-opened'))
       }, 800)
     }
   }
 
-  // 當路徑改變時重置禮物盒狀態
+  // ?�路徑改變�??�置禮物?��???
   useEffect(() => {
-    // 只有在離開首頁和 demo-game 頁面時才重置
+    // ?��??�離?��??��? demo-game ?�面?��??�置
     if (pathname !== '/' && pathname !== '/demo-game') {
       setGiftPhase('idle')
     }
-    // 如果進入 demo-game 頁面，重置為 idle（讓用戶可以點擊）
+    // 如�??�入 demo-game ?�面，�?置為 idle（�??�戶?�以點�?�?
     if (pathname === '/demo-game' && giftPhase !== 'idle') {
       setGiftPhase('idle')
     }
@@ -88,7 +100,7 @@ export default function MysticLayout({ children }: MysticLayoutProps) {
             href="/create"
             className={pathname === '/create' ? 'mystic-nav__link active' : 'mystic-nav__link'}
           >
-            建立 Game
+            建�? Game
           </Link>
           <Link
             href="/demo-game"
