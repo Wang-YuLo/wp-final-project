@@ -68,7 +68,9 @@ Thumbs.db
 
 .cursorrules
 
-/.cursor
+# Cursor IDE
+.cursor/
+**/.cursor/
 
 *.md
 !README.md
