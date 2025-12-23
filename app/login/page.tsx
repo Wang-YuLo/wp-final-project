@@ -111,18 +111,21 @@ function LoginForm() {
 
       // 登入成功，更新 session 並導向 dashboard
       // 強制更新 session
+
       await update()
-      
+      console.log('update session')
       // 等待更長時間確保 cookie 已設定（特別是在生產環境）
       // 這可以避免導向時 middleware 還讀不到 token 的問題
       // 增加等待時間到 1000ms，確保 cookie 完全寫入瀏覽器
       await new Promise(resolve => setTimeout(resolve, 1000))
-      
+      console.log('wait 1000ms')
       // 使用 window.location.href 強制完整重新載入
       // 這確保 session cookie 完全設定，中間件能正確讀取 token
       // 特別是在生產環境，這能避免 SPA 路由導向的問題
       window.location.href = '/dashboard'
+      console.log('redirect to dashboard')
     } catch (error) {
+      console.log('error', error)
       console.error('登入錯誤:', error)
       setFormError('登入失敗，請稍後再試')
     }
