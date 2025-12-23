@@ -244,7 +244,7 @@ export default function MapScene({ onLocationSelect, onEnterPuzzle }: MapScenePr
 
       {/* 道具查看彈窗 */}
       <AnimatePresence>
-        {selectedItem && allItems[selectedItem] && (
+        {selectedItem && selectedItem in allItems && (
           <motion.div
             className="map-scene__item-viewer"
             initial={{ opacity: 0 }}
@@ -265,71 +265,78 @@ export default function MapScene({ onLocationSelect, onEnterPuzzle }: MapScenePr
               >
                 ×
               </button>
-              {allItems[selectedItem].type === 'initial' && selectedItem === 'letter' ? (
-                // 信紙內容
-                <div className="map-scene__item-viewer-letter">
-                  <div className="map-scene__item-viewer-letter-paper">
-                    {/* 角落裝飾圖案 - 左上角密碼圖案 */}
-                    <div className="map-scene__item-viewer-letter-decoration map-scene__item-viewer-letter-decoration--top-left">
-                      <Image
-                        src="/images/天主教密碼.png"
-                        alt="密碼圖案"
-                        width={60}
-                        height={60}
-                        style={{ opacity: 0.3 }}
-                      />
-                    </div>
-                    {/* 其他角落裝飾圖案 */}
-                    <div className="map-scene__item-viewer-letter-decoration map-scene__item-viewer-letter-decoration--top-right">
-                      <svg width="35" height="35" viewBox="0 0 35 35" fill="none">
-                        <circle cx="17.5" cy="17.5" r="15" 
-                          fill="rgba(150, 140, 120, 0.15)" stroke="rgba(150, 140, 120, 0.3)" strokeWidth="1"/>
-                        <path d="M17.5 7 L17.5 17.5 L12 22.5" 
-                          stroke="rgba(150, 140, 120, 0.4)" strokeWidth="1.5" strokeLinecap="round"/>
-                      </svg>
-                    </div>
-                    <div className="map-scene__item-viewer-letter-decoration map-scene__item-viewer-letter-decoration--bottom-left">
-                      <Image
-                        src="/images/道具_三明治.png"
-                        alt="早餐圖案"
-                        width={50}
-                        height={50}
-                        style={{ opacity: 0.3 }}
-                      />
-                    </div>
-                    <div className="map-scene__item-viewer-letter-decoration map-scene__item-viewer-letter-decoration--bottom-right">
-                      <Image
-                        src="/images/道具_NaOH.png"
-                        alt="NaOH圖案"
-                        width={50}
-                        height={50}
-                        style={{ opacity: 0.3 }}
-                      />
-                    </div>
-                    <div className="map-scene__item-viewer-letter-content">
-                      {allItems[selectedItem].content?.split('\n').map((line, index) => (
-                        <p key={index}>{line}</p>
-                      ))}
+              {(() => {
+                const item = allItems[selectedItem as keyof typeof allItems]
+                if (!item) return null
+                
+                return item.type === 'initial' && selectedItem === 'letter' ? (
+                  // 信紙內容
+                  <div className="map-scene__item-viewer-letter">
+                    <div className="map-scene__item-viewer-letter-paper">
+                      {/* 角落裝飾圖案 - 左上角密碼圖案 */}
+                      <div className="map-scene__item-viewer-letter-decoration map-scene__item-viewer-letter-decoration--top-left">
+                        <Image
+                          src="/images/天主教密碼.png"
+                          alt="密碼圖案"
+                          width={60}
+                          height={60}
+                          style={{ opacity: 0.3 }}
+                        />
+                      </div>
+                      {/* 其他角落裝飾圖案 */}
+                      <div className="map-scene__item-viewer-letter-decoration map-scene__item-viewer-letter-decoration--top-right">
+                        <svg width="35" height="35" viewBox="0 0 35 35" fill="none">
+                          <circle cx="17.5" cy="17.5" r="15" 
+                            fill="rgba(150, 140, 120, 0.15)" stroke="rgba(150, 140, 120, 0.3)" strokeWidth="1"/>
+                          <path d="M17.5 7 L17.5 17.5 L12 22.5" 
+                            stroke="rgba(150, 140, 120, 0.4)" strokeWidth="1.5" strokeLinecap="round"/>
+                        </svg>
+                      </div>
+                      <div className="map-scene__item-viewer-letter-decoration map-scene__item-viewer-letter-decoration--bottom-left">
+                        <Image
+                          src="/images/道具_三明治.png"
+                          alt="早餐圖案"
+                          width={50}
+                          height={50}
+                          style={{ opacity: 0.3 }}
+                        />
+                      </div>
+                      <div className="map-scene__item-viewer-letter-decoration map-scene__item-viewer-letter-decoration--bottom-right">
+                        <Image
+                          src="/images/道具_NaOH.png"
+                          alt="NaOH圖案"
+                          width={50}
+                          height={50}
+                          style={{ opacity: 0.3 }}
+                        />
+                      </div>
+                      <div className="map-scene__item-viewer-letter-content">
+                        {'content' in item && item.content?.split('\n').map((line, index) => (
+                          <p key={index}>{line}</p>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ) : selectedItem === 'item1' ? (
-                // 題目卡 - 顯示白色方形
-                <div className="map-scene__item-viewer-card">
-                  <div className="map-scene__item-viewer-card-paper-white" />
-                </div>
-              ) : (
-                // 其他道具圖示
-                <div className="map-scene__item-viewer-image">
-                  <Image
-                    src={allItems[selectedItem].image}
-                    alt={allItems[selectedItem].name}
-                    width={400}
-                    height={400}
-                    style={{ objectFit: 'contain' }}
-                  />
-                </div>
-              )}
+                ) : selectedItem === 'item1' ? (
+                  // 題目卡 - 顯示白色方形
+                  <div className="map-scene__item-viewer-card">
+                    <div className="map-scene__item-viewer-card-paper-white" />
+                  </div>
+                ) : (
+                  // 其他道具圖示
+                  <div className="map-scene__item-viewer-image">
+                    {item.image && (
+                      <Image
+                        src={item.image}
+                        alt={item.name}
+                        width={400}
+                        height={400}
+                        style={{ objectFit: 'contain' }}
+                      />
+                    )}
+                  </div>
+                )
+              })()}
             </motion.div>
           </motion.div>
         )}

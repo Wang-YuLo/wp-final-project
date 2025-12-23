@@ -3,6 +3,8 @@
  * 目前使用 localStorage，之後可改為後端 API
  */
 
+export type NPCType = 'teacher' | 'male-student' | 'female-student'
+
 export interface DemoGameProgress {
   // 遊戲階段
   phase: 'opening' | 'map' | 'school' | 'breakfast' | 'mrt' | 'puzzle' | 'ending'

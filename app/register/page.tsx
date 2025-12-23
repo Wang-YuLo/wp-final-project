@@ -11,8 +11,12 @@ const registerSchema = z
   .object({
     name: z.string().min(2, { message: '名稱至少需要 2 個字元' }),
     email: z.string().email({ message: '請輸入有效的 Email' }),
-    password: z.string().min(4, { message: '密碼至少需要 4 碼' }),
-    confirmPassword: z.string().min(4, { message: '請重新輸入密碼' }),
+    password: z
+      .string()
+      .min(6, { message: '密碼至少需要 6 個字元' })
+      .regex(/[A-Za-z]/, { message: '密碼必須包含至少一個英文字母' })
+      .regex(/[0-9]/, { message: '密碼必須包含至少一個數字' }),
+    confirmPassword: z.string().min(1, { message: '請重新輸入密碼' }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: '兩次密碼不一致',
@@ -55,7 +59,12 @@ export default function RegisterPage() {
       const result = await response.json()
 
       if (!response.ok) {
-        setFormError(result.error || '註冊失敗，請再試一次')
+        // 如果有詳細的驗證錯誤訊息，優先顯示第一個
+        if (result.details && Array.isArray(result.details) && result.details.length > 0) {
+          setFormError(result.details[0].message || result.error || '輸入資料驗證失敗')
+        } else {
+          setFormError(result.error || '註冊失敗，請再試一次')
+        }
         return
       }
 
@@ -85,7 +94,7 @@ export default function RegisterPage() {
 
         <label className="form__field">
           <span>密碼</span>
-          <input type="password" placeholder="至少 4 碼" {...register('password')} />
+          <input type="password" placeholder="至少 6 碼，需包含英文字母和數字" {...register('password')} />
           {errors.password && <span className="form__error">{errors.password.message}</span>}
         </label>
 
