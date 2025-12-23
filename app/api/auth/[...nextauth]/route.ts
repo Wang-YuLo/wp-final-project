@@ -42,11 +42,15 @@ const authConfig = {
       },
       async authorize(credentials) {
         // #region agent log
-        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:14',message:'Authorize function called',data:{hasEmail:!!credentials?.email,hasPassword:!!credentials?.password},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+        if (process.env.NODE_ENV === 'development') {
+          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:14',message:'Authorize function called',data:{hasEmail:!!credentials?.email,hasPassword:!!credentials?.password},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+        }
         // #endregion
         if (!credentials?.email || !credentials?.password) {
           // #region agent log
-          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:16',message:'Missing credentials',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+          if (process.env.NODE_ENV === 'development') {
+            fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:16',message:'Missing credentials',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+          }
           // #endregion
           return null
         }
@@ -54,7 +58,9 @@ const authConfig = {
         const email = credentials.email as string
         const password = credentials.password as string
         // #region agent log
-        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:21',message:'Credentials extracted',data:{email,passwordLength:password.length},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+        if (process.env.NODE_ENV === 'development') {
+          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:21',message:'Credentials extracted',data:{email,passwordLength:password.length},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+        }
         // #endregion
 
         // 查詢使用者
@@ -62,12 +68,16 @@ const authConfig = {
           where: { email },
         })
         // #region agent log
-        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:25',message:'User query result',data:{email,userFound:!!user,userId:user?.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+        if (process.env.NODE_ENV === 'development') {
+          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:25',message:'User query result',data:{email,userFound:!!user,userId:user?.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+        }
         // #endregion
 
         if (!user) {
           // #region agent log
-          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:29',message:'User not found',data:{email},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+          if (process.env.NODE_ENV === 'development') {
+            fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:29',message:'User not found',data:{email},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+          }
           // #endregion
           return null
         }
@@ -75,7 +85,9 @@ const authConfig = {
         // 檢查使用者是否有密碼（OAuth 使用者沒有密碼）
         if (!user.password) {
           // #region agent log
-          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:33',message:'User has no password (OAuth user)',data:{userId:user.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+          if (process.env.NODE_ENV === 'development') {
+            fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:33',message:'User has no password (OAuth user)',data:{userId:user.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+          }
           // #endregion
           return null
         }
@@ -83,12 +95,16 @@ const authConfig = {
         // 驗證密碼
         const isPasswordValid = await bcrypt.compare(password, user.password)
         // #region agent log
-        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:36',message:'Password validation result',data:{isPasswordValid,userId:user.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+        if (process.env.NODE_ENV === 'development') {
+          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:36',message:'Password validation result',data:{isPasswordValid,userId:user.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+        }
         // #endregion
 
         if (!isPasswordValid) {
           // #region agent log
-          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:40',message:'Password invalid',data:{userId:user.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+          if (process.env.NODE_ENV === 'development') {
+            fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:40',message:'Password invalid',data:{userId:user.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+          }
           // #endregion
           return null
         }
@@ -100,7 +116,9 @@ const authConfig = {
           name: user.name,
         }
         // #region agent log
-        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:44',message:'Authorization successful',data:userInfo,timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+        if (process.env.NODE_ENV === 'development') {
+          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:44',message:'Authorization successful',data:userInfo,timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'B'})}).catch(()=>{});
+        }
         // #endregion
         return userInfo
       },
@@ -121,13 +139,17 @@ const authConfig = {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     async signIn({ user, account, profile }: { user: any; account?: any; profile?: any }) {
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:94',message:'SignIn callback called',data:{provider:account?.provider,hasUser:!!user,hasEmail:!!user?.email},timestamp:Date.now(),sessionId:'debug-session',runId:'google-oauth-test',hypothesisId:'A'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:94',message:'SignIn callback called',data:{provider:account?.provider,hasUser:!!user,hasEmail:!!user?.email},timestamp:Date.now(),sessionId:'debug-session',runId:'google-oauth-test',hypothesisId:'A'})}).catch(()=>{});
+      }
       // #endregion
       // 如果是 OAuth 登入（Google 或 GitHub），檢查或建立使用者
       if (account?.provider === 'google' || account?.provider === 'github') {
         try {
           // #region agent log
-          fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:99',message:'OAuth signIn started',data:{provider:account.provider,email:user.email,name:user.name},timestamp:Date.now(),sessionId:'debug-session',runId:'oauth-test',hypothesisId:'A'})}).catch(()=>{});
+          if (process.env.NODE_ENV === 'development') {
+            fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'nextauth/route.ts:99',message:'OAuth signIn started',data:{provider:account.provider,email:user.email,name:user.name},timestamp:Date.now(),sessionId:'debug-session',runId:'oauth-test',hypothesisId:'A'})}).catch(()=>{});
+          }
           // #endregion
           // 檢查使用者是否已存在
           let dbUser = await prisma.user.findUnique({

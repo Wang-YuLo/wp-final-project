@@ -26,12 +26,16 @@ function LoginForm() {
   // 如果已經登入，導向 dashboard
   useEffect(() => {
     // #region agent log
-    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:27',message:'Session status check',data:{status,hasSession:!!session,hasUser:!!session?.user,userId:session?.user?.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'E'})}).catch(()=>{});
+    if (process.env.NODE_ENV === 'development') {
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:27',message:'Session status check',data:{status,hasSession:!!session,hasUser:!!session?.user,userId:session?.user?.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'E'})}).catch(()=>{});
+    }
     // #endregion
     if (status === 'authenticated' && session?.user) {
       const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:30',message:'Redirecting authenticated user',data:{callbackUrl,userId:session.user.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'E'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:30',message:'Redirecting authenticated user',data:{callbackUrl,userId:session.user.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'E'})}).catch(()=>{});
+      }
       // #endregion
       router.push(callbackUrl)
     }
@@ -92,7 +96,9 @@ function LoginForm() {
       setFormError(null)
       
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:50',message:'Login form submitted',data:{email:data.email,hasPassword:!!data.password},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:50',message:'Login form submitted',data:{email:data.email,hasPassword:!!data.password},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
+      }
       // #endregion
 
       // 先檢查帳號是否存在並驗證密碼（使用自訂 API）
@@ -108,7 +114,9 @@ function LoginForm() {
       const checkResult = await checkResponse.json()
 
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:65',message:'Login check response',data:{ok:checkResponse.ok,error:checkResult.error,status:checkResponse.status},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:65',message:'Login check response',data:{ok:checkResponse.ok,error:checkResult.error,status:checkResponse.status},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
+      }
       // #endregion
 
       if (!checkResponse.ok) {
@@ -127,7 +135,9 @@ function LoginForm() {
 
       // 帳號和密碼驗證通過，使用 NextAuth 的 signIn 建立 session
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:80',message:'Calling NextAuth signIn',data:{email:data.email},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:80',message:'Calling NextAuth signIn',data:{email:data.email},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
+      }
       // #endregion
 
       const signInResult = await signIn('credentials', {
@@ -137,7 +147,9 @@ function LoginForm() {
       })
 
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:87',message:'NextAuth signIn result',data:{hasError:!!signInResult?.error,error:signInResult?.error,ok:signInResult?.ok,status:signInResult?.status},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:87',message:'NextAuth signIn result',data:{hasError:!!signInResult?.error,error:signInResult?.error,ok:signInResult?.ok,status:signInResult?.status},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
+      }
       // #endregion
 
       if (signInResult?.error) {
@@ -152,7 +164,9 @@ function LoginForm() {
 
       // 登入成功，強制更新 session 然後導向
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:95',message:'Login successful, updating session',data:{email:data.email},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:95',message:'Login successful, updating session',data:{email:data.email},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
+      }
       // #endregion
 
       // 強制更新 session（確保 session 狀態是最新的）
@@ -160,14 +174,18 @@ function LoginForm() {
       
       const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:157',message:'Redirecting after login',data:{callbackUrl,currentPath:window.location.pathname},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'B'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:157',message:'Redirecting after login',data:{callbackUrl,currentPath:window.location.pathname},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'B'})}).catch(()=>{});
+      }
       // #endregion
       
       // 使用 window.location.href 強制完整頁面重新載入，確保 session 正確載入
       window.location.href = callbackUrl
     } catch (error) {
       // #region agent log
-      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:100',message:'Login error',data:{error:error instanceof Error?error.message:String(error)},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
+      if (process.env.NODE_ENV === 'development') {
+        fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/page.tsx:100',message:'Login error',data:{error:error instanceof Error?error.message:String(error)},timestamp:Date.now(),sessionId:'debug-session',runId:'login-flow',hypothesisId:'A'})}).catch(()=>{});
+      }
       // #endregion
       setFormError(error instanceof Error ? error.message : '登入失敗，請再試一次')
     }

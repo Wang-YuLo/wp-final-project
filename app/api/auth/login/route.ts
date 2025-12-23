@@ -4,97 +4,104 @@ import { prisma } from '@/lib/prisma'
 import * as bcrypt from 'bcryptjs'
 import { z } from 'zod'
 
-// 登入表單驗證 Schema
+// ?�入表單驗�? Schema
 const loginSchema = z.object({
-  email: z.string().email('請輸入有效的 Email'),
-  password: z.string().min(1, '請輸入密碼'),
+  email: z.string().email('請輸?��??��? Email'),
+  password: z.string().min(1, '請輸?��?�?),
 })
 
 /**
  * POST /api/auth/login
- * 登入使用者（由 NextAuth 處理）
+ * ?�入使用?��???NextAuth ?��?�?
  * 
- * 注意：這個 API 是 NextAuth 登入的包裝
- * 實際的認證邏輯在 NextAuth 的 authorize 函數中處理
+ * 注�?：這�?API ??NextAuth ?�入?��?�?
+ * 實�??��?證�?輯在 NextAuth ??authorize ?�數中�???
  * 
- * 回傳格式：
- * - 成功：{ message: '登入成功' }
- * - 帳號不存在：{ error: 'USER_NOT_FOUND', message: '此帳號尚未註冊' }
- * - 密碼錯誤：{ error: 'INVALID_PASSWORD', message: '密碼錯誤' }
- * - 其他錯誤：{ error: 'LOGIN_FAILED', message: '登入失敗' }
+ * ?�傳?��?�?
+ * - ?��?：{ message: '?�入?��?' }
+ * - 帳�?不�??��?{ error: 'USER_NOT_FOUND', message: '此帳?��??�註?? }
+ * - 密碼?�誤：{ error: 'INVALID_PASSWORD', message: '密碼?�誤' }
+ * - ?��??�誤：{ error: 'LOGIN_FAILED', message: '?�入失�?' }
  */
 export async function POST(request: NextRequest) {
   // #region agent log
-  fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/route.ts:18',message:'Login API called',data:{timestamp:Date.now()},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'C'})}).catch(()=>{});
+  if (process.env.NODE_ENV === 'development') {
+    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/route.ts:18',message:'Login API called',data:{timestamp:Date.now()},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'C'})}).catch(()=>{});
+  }
   // #endregion
   try {
     const body = await request.json()
     // #region agent log
-    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/route.ts:21',message:'Request body received',data:{hasEmail:!!body.email,hasPassword:!!body.password},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'C'})}).catch(()=>{});
+    if (process.env.NODE_ENV === 'development') {
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/route.ts:21',message:'Request body received',data:{hasEmail:!!body.email,hasPassword:!!body.password},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'C'})}).catch(()=>{});
+    }
     // #endregion
 
-    // 驗證輸入
+    // 驗�?輸入
     const validatedData = loginSchema.parse(body)
     const { email, password } = validatedData
     // #region agent log
-    fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/route.ts:25',message:'Data validated',data:{email,passwordLength:password.length},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'C'})}).catch(()=>{});
+    if (process.env.NODE_ENV === 'development') {
+      fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/route.ts:25',message:'Data validated',data:{email,passwordLength:password.length},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'C'})}).catch(()=>{});
+    }
     // #endregion
 
-    // 先檢查帳號是否存在
+    // ?�檢?�帳?�是?��???
     const user = await prisma.user.findUnique({
       where: { email },
     })
 
-    // 如果帳號不存在，回傳特定錯誤碼
+    // 如�?帳�?不�??��??�傳?��??�誤�?
     if (!user) {
       return NextResponse.json(
-        { error: 'USER_NOT_FOUND', message: '此帳號尚未註冊' },
+        { error: 'USER_NOT_FOUND', message: '此帳?��??�註?? },
         { status: 404 }
       )
     }
 
-    // 檢查使用者是否有密碼（OAuth 使用者沒有密碼）
+    // 檢查使用?�是?��?密碼（OAuth 使用?��??��?碼�?
     if (!user.password) {
       return NextResponse.json(
-        { error: 'OAUTH_USER', message: '此帳號使用第三方登入，請使用 Google 或 GitHub 登入' },
+        { error: 'OAUTH_USER', message: '此帳?�使?�第三方?�入，�?使用 Google ??GitHub ?�入' },
         { status: 400 }
       )
     }
 
-    // 驗證密碼
+    // 驗�?密碼
     const isPasswordValid = await bcrypt.compare(password, user.password)
 
-    // 如果密碼錯誤，回傳特定錯誤碼
+    // 如�?密碼?�誤，�??�特定錯誤碼
     if (!isPasswordValid) {
       return NextResponse.json(
-        { error: 'INVALID_PASSWORD', message: '密碼錯誤' },
+        { error: 'INVALID_PASSWORD', message: '密碼?�誤' },
         { status: 401 }
       )
     }
 
-    // 密碼正確，回傳成功（實際的 session 建立由前端 NextAuth signIn 處理）
+    // 密碼�?��，�??��??��?實�???session 建�??��?�?NextAuth signIn ?��?�?
     // #region agent log
     fetch('http://127.0.0.1:7243/ingest/56f0353a-2959-4938-bf2c-13539012aabf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'login/route.ts:65',message:'Password validated successfully',data:{email,userId:user.id},timestamp:Date.now(),sessionId:'debug-session',runId:'login-test',hypothesisId:'C'})}).catch(()=>{});
     // #endregion
 
-    // 登入驗證成功（前端會使用 NextAuth signIn 建立 session）
+    // ?�入驗�??��?（�?端�?使用 NextAuth signIn 建�? session�?
     return NextResponse.json({
-      message: '登入驗證成功',
+      message: '?�入驗�??��?',
       success: true,
     })
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'VALIDATION_ERROR', message: '輸入資料驗證失敗', details: error.issues },
+        { error: 'VALIDATION_ERROR', message: '輸入資�?驗�?失�?', details: error.issues },
         { status: 400 }
       )
     }
 
-    console.error('登入錯誤:', error)
+    console.error('?�入?�誤:', error)
     return NextResponse.json(
-      { error: 'LOGIN_FAILED', message: '登入失敗，請稍後再試' },
+      { error: 'LOGIN_FAILED', message: '?�入失�?，�?稍�??�試' },
       { status: 500 }
     )
   }
 }
+
 
