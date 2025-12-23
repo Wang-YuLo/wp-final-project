@@ -28,6 +28,11 @@ const authConfig = {
           return null
         }
 
+        // 檢查使用者是否有密碼（OAuth 使用者可能沒有密碼）
+        if (!user.password) {
+          return null
+        }
+
         // 驗證密碼
         const isPasswordValid = await bcrypt.compare(password, user.password)
 

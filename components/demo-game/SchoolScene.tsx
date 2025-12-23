@@ -7,16 +7,15 @@ import {
   getGameProgress,
   updateGameProgress,
   getOrInitGameProgress,
+  type NPCType,
 } from '@/lib/demo-game-storage'
 
 interface SchoolSceneProps {
   onBack: () => void
-  onEnterPuzzle: () => void
+  onEnterPuzzle?: () => void
 }
 
 type SchoolPhase = 'scene' | 'npc-dialogue' | 'search' | 'task-complete'
-
-type NPCType = 'teacher' | 'male-student' | 'female-student'
 
 const ALL_NPCS: NPCType[] = ['teacher', 'male-student', 'female-student']
 

@@ -244,7 +244,7 @@ export default function MapScene({ onLocationSelect, onEnterPuzzle }: MapScenePr
 
       {/* 道具查看彈窗 */}
       <AnimatePresence>
-        {selectedItem && allItems[selectedItem] && (
+        {selectedItem && allItems[selectedItem as keyof typeof allItems] && (
           <motion.div
             className="map-scene__item-viewer"
             initial={{ opacity: 0 }}
@@ -265,7 +265,7 @@ export default function MapScene({ onLocationSelect, onEnterPuzzle }: MapScenePr
               >
                 ×
               </button>
-              {allItems[selectedItem].type === 'initial' && selectedItem === 'letter' ? (
+              {allItems[selectedItem as keyof typeof allItems].type === 'initial' && selectedItem === 'letter' ? (
                 // 信紙內容
                 <div className="map-scene__item-viewer-letter">
                   <div className="map-scene__item-viewer-letter-paper">
@@ -307,9 +307,12 @@ export default function MapScene({ onLocationSelect, onEnterPuzzle }: MapScenePr
                       />
                     </div>
                     <div className="map-scene__item-viewer-letter-content">
-                      {allItems[selectedItem].content?.split('\n').map((line, index) => (
-                        <p key={index}>{line}</p>
-                      ))}
+                      {(() => {
+                        const item = allItems[selectedItem as keyof typeof allItems]
+                        return 'content' in item && typeof item.content === 'string' ? item.content.split('\n').map((line, index) => (
+                          <p key={index}>{line}</p>
+                        )) : null
+                      })()}
                     </div>
                   </div>
                 </div>
@@ -322,8 +325,8 @@ export default function MapScene({ onLocationSelect, onEnterPuzzle }: MapScenePr
                 // 其他道具圖示
                 <div className="map-scene__item-viewer-image">
                   <Image
-                    src={allItems[selectedItem].image}
-                    alt={allItems[selectedItem].name}
+                    src={allItems[selectedItem as keyof typeof allItems].image}
+                    alt={allItems[selectedItem as keyof typeof allItems].name}
                     width={400}
                     height={400}
                     style={{ objectFit: 'contain' }}
